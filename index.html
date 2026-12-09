@@ -249,6 +249,18 @@ textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,Consolas,monospa
 .codebig{font:600 clamp(40px,7vw,60px)/1 var(--disp);letter-spacing:.1em;margin:0 0 4px!important}
 .linkin{width:100%;font:15px var(--txt);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .urltxt{overflow-wrap:anywhere;font-size:14px;color:var(--mut)}
+.devs{font-size:13px;font-weight:600;color:var(--ok);white-space:nowrap}
+.devs:empty{display:none}
+.lcount{font-weight:600;color:var(--ok);margin:10px 0 0}
+.lstat{display:flex;gap:8px;align-items:baseline;margin:12px 0 0!important;font-size:14px;color:var(--mut)}
+.lstat::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none}
+.lstat.on::before{background:var(--ok)}
+.lstat:empty{display:none}
+.lres{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;border-top:4px solid var(--cob)}
+.lres.s-g{background:var(--okBg);border-top-color:var(--ok)}.lres.s-y{background:var(--warnBg);border-top-color:var(--warn)}.lres.s-r{background:var(--badBg);border-top-color:var(--bad)}
+.lres .lamp{width:36px;height:36px;animation:pop .45s ease-out}
+.lres .dinfo{flex:1 1 220px}.lres .dinfo h2{font-size:22px;margin:0 0 4px}.lres p{margin:0 0 6px}.lres>.mut,.lres>.lstat{flex-basis:100%}
+#ldone[aria-pressed=true]{background:var(--ok)}
 @media (max-width:600px){.share{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h2 id="mTitle"></h2><div id="mBody"></div><div class="btns" id="mBtns"></div></div></div>
@@ -271,7 +283,7 @@ textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,Consolas,monospa
 <li>Grüner Wasserstoff: Minus heißt Elektrolyse, also Strom in Wasserstoff umwandeln. Plus heißt Strom aus Wasserstoff erzeugen.</li>
 <li>Sonne und Wind dürfen weniger einspeisen als möglich (abregeln), aber nie mehr.</li>
 <li>Kosten: Jede gelieferte Kilowattstunde kostet den Satz des Kraftwerks, dazu kommt der CO₂-Preis. Jede Abweichung vom Bedarf kostet teure Regelenergie (30 ct/kWh).</li>
-<li>Gruppenansicht: Mit dem Code von der Tafel steuert jede Gruppe ihr Kraftwerk auf dem eigenen Gerät. Die Ansicht ist nicht mit der Tafel verbunden; der angesagte Wert zählt.</li>
+<li>Gruppenansicht: Mit dem Raumcode von der Tafel steuert jede Gruppe ihr Kraftwerk auf dem eigenen Gerät. Die Werte erscheinen sofort an der Tafel; mit „Fertig“ meldet die Gruppe, dass sie sich entschieden hat.</li>
 </ul>
 <h3>Ampel</h3>
 <p id="hAmpel"></p>
@@ -285,6 +297,10 @@ textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,Consolas,monospa
 const KWH = 2e6, RES_CT = 30, KEY = 'kraftwerksspiel-runs', GKEY = 'kraftwerksspiel-gruppe', LKEY = 'kraftwerksspiel-link';
 const BASE_URL = location.origin + location.pathname.replace(/index\.html$/, '');
 const QR_SRC = 'qrcode.js';
+// LIVE is switched on only in the server version (Render): there the groups steer their plant from their own devices.
+const LIVE = true;
+const TKEY = 'kraftwerksspiel-tafel', RKEY = 'kraftwerksspiel-raum', LVKEY = 'kraftwerksspiel-live', DKEY = 'kraftwerksspiel-geraet';
+const ROOM_RE = /^[2-9A-HJ-NP-Z]{4}$/, PEND_MS = 2200;
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const nf = (v, d = 0) => Number(v).toLocaleString('de-DE', {minimumFractionDigits: d, maximumFractionDigits: d});
@@ -384,6 +400,7 @@ function buildGroups(set) {
 const DEF = {view: 'setup', set: {scen: 'fruehling', pv: '2025', wind: '2025', bat: '2025', h2: 'aus', gas: true, kohle: true, kern: '2022', fusion: 'aus', geo: 'vision', co2: 80, live: true}, step: 0, val: {}, fill: {bat: 14, psw: 12}, done: {}, res: false, hist: [], saved: false};
 let st = JSON.parse(JSON.stringify(DEF));
 let ps = null, gv = null, joinCode = '';
+let live = null, lv = null; // live: teacher's connection to the room; lv: a group device in a room
 let runs = [];
 try { runs = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(runs)) runs = []; } catch (e) { runs = []; }
 try { const p = JSON.parse(localStorage.getItem(GKEY) || 'null'); if (p && p.set && SCEN[p.set.scen] && Array.isArray(p.hist)) ps = p; } catch (e) { ps = null; }
@@ -393,8 +410,11 @@ const groups = S => buildGroups(S.set);
 const ctrls = S => groups(S).flatMap(g => g.controls);
 const ctrl = (S, id) => ctrls(S).find(c => c.id === id);
 const clamp = (v, r) => Math.max(r[0], Math.min(r[1], v));
-const act = () => gv === 'pult' && ps ? ps : st;
+const act = () => gv === 'pult' && ps ? ps : gv === 'live' && lv && lv.st ? lv.st : st;
 const pgroup = () => ps ? groups(ps).find(g => g.id === ps.gid) : null;
+const liveGroup = () => lv && lv.st && lv.gid ? groups(lv.st).find(g => g.id === lv.gid) || null : null;
+const isLive = S => !!(lv && S && S === lv.st);
+const locked = S => S === st ? st.res : isLive(S) ? (S.view !== 'play' || S.res) : !!S.fin;
 function saveP() { try { localStorage.setItem(GKEY, JSON.stringify(ps)); } catch (e) {} }
 
 function avail(S, kind, i, fc) {
@@ -449,6 +469,8 @@ function niceStep(range, px) { for (const s of [5, 10, 20, 25, 50, 100]) if (s /
 function setHash(h) { try { if (location.hash !== '#' + h) history.replaceState(null, '', '#' + h); } catch (e) {} }
 function clearHash() { try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
 function readHash() {
+  const lm = LIVE && location.hash.match(/^#raum-([A-Za-z0-9]{4})$/);
+  if (lm && ROOM_RE.test(lm[1].toUpperCase())) { const room = lm[1].toUpperCase(); if (lv && lv.room === room) gv = 'live'; else startLive(room); return true; }
   const m = location.hash.match(/^#gruppe(?:-([A-Za-z0-9]{5}))?$/);
   if (!m) return false;
   const code = (m[1] || '').toUpperCase();
@@ -458,6 +480,13 @@ function readHash() {
 
 function renderStrip() {
   const tr = $('#track'), codeB = $('#codeBtn'), endB = $('#endBtn');
+  if (gv === 'live') {
+    const g = liveGroup(), S = lv && lv.st, play = !!(g && S.view === 'play');
+    $('#stripScen').textContent = g ? `Gruppe ${g.name} · Raum ${lv.room}` : `Gruppenansicht · Raum ${lv ? lv.room : ''}`;
+    codeB.hidden = true; endB.hidden = true; tr.hidden = !play;
+    if (play) tr.innerHTML = SC(S).demand.map((_, i) => { const r = S.hist[i]; return `<li class="${r ? r.status : ''}${i === S.step ? ' cur' : ''}">${hh(i)}</li>`; }).join('');
+    return;
+  }
   if (gv) {
     const g = gv === 'pult' ? pgroup() : null;
     $('#stripScen').textContent = g ? `Gruppe ${g.name} · ${SC(ps).short}` : 'Gruppenansicht';
@@ -467,7 +496,7 @@ function renderStrip() {
   }
   const play = st.view !== 'setup', sc = SC(st);
   $('#stripScen').textContent = play ? sc.name : 'Strom für Deutschland – 24 Stunden in 12 Zeitschritten';
-  codeB.hidden = false; codeB.textContent = 'Code ' + encode(st.set);
+  codeB.hidden = false; codeB.textContent = LIVE ? liveBtnText() : 'Code ' + encode(st.set);
   tr.hidden = !play; endB.hidden = !play;
   endB.textContent = st.view === 'eval' ? 'Neues Spiel' : 'Spiel beenden';
   if (play) tr.innerHTML = sc.demand.map((_, i) => { const r = st.hist[i]; const cur = st.view === 'play' && i === st.step; return `<li class="${r ? r.status : ''}${cur ? ' cur' : ''}" title="${slot(i)}${r ? ': ' + SW[r.status] : ''}">${hh(i)}</li>`; }).join('');
@@ -476,13 +505,16 @@ function renderStrip() {
 function render() {
   ro.disconnect(); figs.clear();
   if (gv === 'pult' && !pgroup()) gv = 'join';
+  if (gv === 'live' && !lv) gv = 'join';
   renderStrip();
   const app = $('#app');
+  if (gv === 'live') { lv.sig = liveSig(); app.innerHTML = liveHTML(); if (liveGroup() && lv.st.view === 'play') { fig($('#pFig'), el => drawDay(el, lv.st, lv.st.step, true)); updateControls(lv.st); } liveStatus(); return; }
   if (gv === 'join') app.innerHTML = joinHTML();
   else if (gv === 'pult') { app.innerHTML = pultHTML(); if (!ps.fin) { fig($('#pFig'), el => drawDay(el, ps, ps.step, false)); updateControls(ps); } }
   else if (st.view === 'setup') { app.innerHTML = setupHTML(); fig($('#dayFig'), el => drawDay(el, st, -1, false)); }
   else if (st.view === 'play') { app.innerHTML = playHTML(); fig($('#dayFig'), el => drawDay(el, st, st.step, true)); updateControls(st); }
   else { app.innerHTML = evalHTML(); fig($('#mixFig'), drawMix); }
+  if (!gv) { tafelChanged(); liveBits(); }
 }
 
 function legendDay(fc) {
@@ -508,7 +540,8 @@ function setupHTML() {
       <div class="opts">${rows('mix')}</div>
       <h2>Weitere Kraftwerke und Regeln</h2><div class="opts">${rows('kw')}</div>
       <p class="groups"><b>${gs.length} Gruppen:</b> ${gs.map(g => g.name).join(', ')}. Bei kleinen Klassen übernimmt eine Gruppe zwei Kraftwerke.</p>
-      <div class="codebox"><div><span>Code für die Gruppenansicht auf Schülergeräten</span><b>${code}</b></div><button type="button" class="ghost" data-act="share">QR-Code und Link</button></div>
+      ${LIVE ? `<div class="codebox"><div><span>Handys und Tablets der Gruppen verbinden</span><b id="lroom">${live && live.room ? live.room : '–'}</b><span id="lcount">${liveCountText()}</span></div><button type="button" class="ghost" data-act="share">QR-Code zeigen</button></div>`
+        : `<div class="codebox"><div><span>Code für die Gruppenansicht auf Schülergeräten</span><b>${code}</b></div><button type="button" class="ghost" data-act="share">QR-Code und Link</button></div>`}
       <div class="btns"><button type="button" class="go" data-act="start">Spiel starten</button><button type="button" class="ghost" data-act="help">Kurzanleitung</button><button type="button" class="ghost" data-act="toGroup">Gruppenansicht öffnen</button></div>
     </div>
     <div class="side"><div class="panel chartbox">
@@ -520,7 +553,7 @@ function setupHTML() {
     <div class="panel howto"><h2>So läuft das Spiel</h2><ol>
       <li>Jede Gruppe übernimmt eine Kraftwerksart.</li>
       <li>In jedem Zeitschritt: Lage lesen, kurz beraten, Wert ansagen.</li>
-      <li>Die Lehrkraft stellt die Werte ein und wertet aus: Die Ampel zeigt, ob das Netz stabil bleibt.</li>
+      <li>${LIVE ? 'Die Gruppen stellen ihren Wert am eigenen Gerät ein, oder die Lehrkraft stellt ihn an der Tafel ein. Dann wertet die Lehrkraft aus' : 'Die Lehrkraft stellt die Werte ein und wertet aus'}: Die Ampel zeigt, ob das Netz stabil bleibt.</li>
       <li>Nach 12 Schritten folgt die Auswertung mit Kosten, CO₂ und Strommix.</li>
       <li>Wer mag, steuert sein Kraftwerk auf dem Handy: QR-Code zeigen, Gruppen wählen ihr Kraftwerk.</li>
     </ol></div></div>
@@ -558,6 +591,10 @@ function lageHTML(S, head) {
 }
 
 function resultHTML(r) {
+  return `${resultInfoHTML(r)}
+    <div class="dbtn"><button type="button" class="go" data-act="next">${st.step < 11 ? 'Weiter zu ' + slot(st.step + 1) : 'Zur Auswertung'}</button><button type="button" class="ghost" data-act="undo">Korrigieren</button></div>`;
+}
+function resultInfoHTML(r) {
   const ad = Math.abs(r.d);
   const head = r.status === 'g' ? 'Geschafft: Netz stabil' : r.status === 'y' ? 'Knapp geschafft: Regelenergie springt ein' : r.d < 0 ? 'Nicht geschafft: Lastabwurf' : 'Nicht geschafft: Überfrequenz';
   const why = r.status === 'g' ? (r.d === 0 ? 'Angebot und Bedarf passen genau.' : `Die kleine Abweichung von ${ad} GW gleicht die Regelenergie aus.`)
@@ -565,8 +602,7 @@ function resultHTML(r) {
     : (r.status === 'y' ? `${ad} GW zu viel. Die Reserve wird heruntergefahren.` : `${ad} GW zu viel. Die Frequenz steigt, Anlagen trennen sich automatisch vom Netz.`);
   const f = Math.max(47.5, Math.min(52.5, 50 + .06 * r.d));
   return `<span class="lamp" aria-hidden="true"></span>
-    <div class="dinfo"><h2>${head}</h2><p>${why}</p><p><span class="hz">${nf(f, 2)} Hz</span> <span class="mut">· eingespeist ${num(r.supply)} GW · Bedarf ${r.dem} GW · Abweichung ${pm(r.d)} GW</span></p>${r.ev.map(e => `<p class="evl">${esc(e)}</p>`).join('')}</div>
-    <div class="dbtn"><button type="button" class="go" data-act="next">${st.step < 11 ? 'Weiter zu ' + slot(st.step + 1) : 'Zur Auswertung'}</button><button type="button" class="ghost" data-act="undo">Korrigieren</button></div>`;
+    <div class="dinfo"><h2>${head}</h2><p>${why}</p><p><span class="hz">${nf(f, 2)} Hz</span> <span class="mut">· eingespeist ${num(r.supply)} GW · Bedarf ${r.dem} GW · Abweichung ${pm(r.d)} GW</span></p>${r.ev.map(e => `<p class="evl">${esc(e)}</p>`).join('')}</div>`;
 }
 
 function cardHTML(g, S, teacher) {
@@ -584,11 +620,11 @@ function cardHTML(g, S, teacher) {
       ${c.store ? `<div class="bar" aria-hidden="true"><i id="bar-${c.id}" style="background:var(--c-${c.id})"></i></div><p class="rng" id="st-${c.id}"></p>` : ''}`;
   }
   const rule = !multi && !cs[0].store ? ' · ' + ruleText(cs[0]) : '';
-  return `<article class="card${teacher ? '' : ' big'}" data-g="${g.id}" style="--c:var(--c-${g.dot})"><header><h3>${g.name}</h3>${teacher ? `<button type="button" class="done" data-act="done" data-g="${g.id}" aria-pressed="false">fertig</button>` : ''}</header><p class="sub">${g.sub}${rule}</p>${body}</article>`;
+  return `<article class="card${teacher ? '' : ' big'}" data-g="${g.id}" style="--c:var(--c-${g.dot})"><header><h3>${g.name}</h3>${teacher && LIVE ? `<span class="devs" data-dev="${g.id}"></span>` : ''}${teacher ? `<button type="button" class="done" data-act="done" data-g="${g.id}" aria-pressed="false">fertig</button>` : ''}</header><p class="sub">${g.sub}${rule}</p>${body}</article>`;
 }
 
 function updateControls(S) {
-  const res = S === st ? st.res : !!S.fin;
+  const res = locked(S);
   for (const c of ctrls(S)) {
     if (c.fixed) continue;
     const box = document.querySelector(`.ctl[data-c="${c.id}"]`); if (!box) continue;
@@ -613,9 +649,10 @@ function updateControls(S) {
       const on = !!st.done[g.id], b = el.querySelector('.done');
       el.classList.toggle('is-done', on); if (b) { b.setAttribute('aria-pressed', String(on)); b.disabled = res; }
     }
-    updBil();
+    updBil(); tafelChanged();
   } else {
-    const sv = $('#sayVal'), g = pgroup(); if (sv && g) sv.textContent = sayText(S, g);
+    const sv = $('#sayVal'), g = isLive(S) ? liveGroup() : pgroup(); if (sv && g) sv.textContent = sayText(S, g);
+    if (isLive(S)) liveDoneBtn();
   }
 }
 
@@ -633,10 +670,10 @@ function updBil() {
 }
 
 function setVal(S, id, v) {
-  const c = ctrl(S, id); if (!c || (S === st ? st.res : S.fin)) return false;
+  const c = ctrl(S, id); if (!c || c.fixed || locked(S)) return false;
   const n = clamp(v, range(c, S));
   if (n === S.val[id]) return false;
-  S.val[id] = n; updateControls(S); if (S === ps) saveP(); return true;
+  S.val[id] = n; updateControls(S); if (S === ps) saveP(); else if (isLive(S)) liveSend(null); return true;
 }
 
 function resolve() {
@@ -694,16 +731,18 @@ function pultBack() {
 function joinHTML() {
   return `<div class="wrap gjoin"><section class="panel">
     <h1>Gruppenansicht: ein Kraftwerk steuern</h1>
-    <p class="lead">Gebt den Code von der Tafel ein und wählt euer Kraftwerk. Diese Ansicht ist nicht mit der Tafel verbunden: Ihr stellt euren Wert hier ein und sagt ihn der Lehrkraft an.</p>
-    <label class="lbl" for="codeIn">Code von der Tafel</label>
-    <input id="codeIn" class="codein" value="${esc(joinCode)}" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC23">
+    <p class="lead">${LIVE ? 'Gebt den Raumcode von der Tafel ein und wählt euer Kraftwerk. Was ihr hier einstellt, erscheint sofort an der Tafel.' : 'Gebt den Code von der Tafel ein und wählt euer Kraftwerk. Diese Ansicht ist nicht mit der Tafel verbunden: Ihr stellt euren Wert hier ein und sagt ihn der Lehrkraft an.'}</p>
+    <label class="lbl" for="codeIn">${LIVE ? 'Raumcode' : 'Code'} von der Tafel</label>
+    <input id="codeIn" class="codein" value="${esc(joinCode)}" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${LIVE ? 'K7QD' : 'ABC23'}">
     <div id="joinBody">${joinBodyHTML(decode(joinCode))}</div>
     <div class="btns"><button type="button" class="ghost" data-act="toTeacher">Zur Tafelansicht</button></div>
   </section></div>`;
 }
 function joinBodyHTML(set) {
-  if (!joinCode) return '<p class="mut">Der Code hat fünf Zeichen und steht an der Tafel neben dem QR-Code.</p>';
-  if (!set) return `<p class="note">${joinCode.length < 5 ? 'Der Code hat fünf Zeichen.' : 'Dieser Code passt nicht. Bitte noch einmal von der Tafel abschreiben.'}</p>`;
+  if (LIVE && ROOM_RE.test(joinCode)) return `<p class="okline">Raum ${joinCode}</p><div class="btns"><button type="button" class="go" data-act="ljoin">Mit der Tafel verbinden</button></div>`;
+  const len = LIVE ? 4 : 5, word = LIVE ? 'Der Raumcode hat vier Zeichen' : 'Der Code hat fünf Zeichen';
+  if (!joinCode) return `<p class="mut">${word} und steht an der Tafel neben dem QR-Code.</p>`;
+  if (!set) return `<p class="note">${joinCode.length < len ? word + '.' : 'Dieser Code passt nicht. Bitte noch einmal von der Tafel abschreiben.'}</p>`;
   const resume = ps && ps.code === joinCode && !ps.fin ? ps.gid : '';
   return `<p class="okline">${esc(SCEN[set.scen].name)}</p><p class="mut small">${esc(setText(set))}</p><h2>Euer Kraftwerk</h2><div class="plants">${buildGroups(set).map(g => `<button type="button" class="plant" data-act="gpick" data-g="${g.id}" style="--c:var(--c-${g.dot})"><b>${g.name}</b><span>${g.id === resume ? 'weiterspielen bei ' + slot(ps.step) : g.sub}</span></button>`).join('')}</div>`;
 }
@@ -903,6 +942,7 @@ function drawQR(url) {
   loadQR().then(() => { const b = $('#qrBox'); if (b) b.innerHTML = qrSVG(url); }, () => { const b = $('#qrBox'); if (b) b.innerHTML = '<p>Der QR-Code konnte nicht geladen werden. Link und Code stehen daneben.</p>'; });
 }
 function showShare() {
+  if (LIVE) return showLiveShare();
   const code = encode(st.set), base = linkBase();
   openModal('Gruppenansicht für Schülergeräte', `<div class="share"><div class="qr" id="qrBox"><p>QR-Code wird geladen …</p></div><div>
     <p class="codebig">${code}</p><p>Code für die Gruppen. Er passt zu Szenario und Einstellungen von gerade eben.</p>
@@ -916,6 +956,262 @@ function showShare() {
   $('#copyLink').addEventListener('click', e => { const b = e.currentTarget, u = $('#urlTxt').textContent; try { navigator.clipboard.writeText(u).then(() => { b.textContent = 'Kopiert'; }, () => { b.textContent = 'Bitte oben markieren'; }); } catch (err) { b.textContent = 'Bitte oben markieren'; } });
 }
 
+// ---------- Live connection: only in the server version (LIVE = true) ----------
+// The board stays the referee: it applies the rules, keeps the game state and sends it to the room.
+// Group devices send their values; the board checks them against the same limits and shows them at once.
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let devId = '', hiddenSince = 0;
+document.addEventListener('visibilitychange', () => { hiddenSince = document.hidden ? Date.now() : 0; });
+async function whileAsleep() { while (hiddenSince && Date.now() - hiddenSince > 20 * 60e3) await sleep(5000); }
+function deviceId() {
+  if (devId) return devId;
+  try { devId = localStorage.getItem(DKEY) || ''; } catch (e) {}
+  if (!/^[a-z0-9]{8,24}$/.test(devId)) {
+    devId = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 14);
+    try { localStorage.setItem(DKEY, devId); } catch (e) {}
+  }
+  return devId;
+}
+async function api(path, body, signal) {
+  const r = await fetch('api/' + path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal} : {cache: 'no-store', signal});
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const err = new Error(j.error || 'HTTP ' + r.status); err.status = r.status; throw err; }
+  return j;
+}
+function loadTafel() {
+  try { const t = JSON.parse(localStorage.getItem(TKEY) || 'null'); if (t && t.view && t.set && SCEN[t.set.scen] && Array.isArray(t.hist) && t.val && t.fill && t.done) return t; } catch (e) {}
+  return null;
+}
+let tafelT = 0;
+function tafelSave() { clearTimeout(tafelT); tafelT = 0; try { localStorage.setItem(TKEY, JSON.stringify(st)); } catch (e) {} }
+function tafelChanged() { // the board's state changed: keep it for a reload and send it to the room
+  if (!tafelT) tafelT = setTimeout(tafelSave, 400);
+  livePub(false);
+}
+addEventListener('pagehide', () => { if (tafelT) tafelSave(); });
+
+// Board side
+function liveInit() {
+  if (!LIVE || live) return;
+  live = {room: '', key: '', boot: '', seq: 0, pres: {}, presV: -1, ok: false, want: false, run: false, tab: deviceId() + Date.now().toString(36), pv: 0, dirty: false, busy: false, pubT: 0, ctl: null};
+  try {
+    const r = JSON.parse(localStorage.getItem(RKEY) || 'null');
+    if (r && ROOM_RE.test(r.room) && r.key && Date.now() - r.t < 12 * 3600e3) { live.room = r.room; live.key = r.key; live.boot = r.boot || ''; live.seq = r.seq || 0; live.want = true; liveLoop(); }
+  } catch (e) {}
+}
+function liveWant() { liveInit(); live.want = true; liveLoop(); }
+function liveSaveRoom() { try { localStorage.setItem(RKEY, JSON.stringify({room: live.room, key: live.key, boot: live.boot, seq: live.seq, t: Date.now()})); } catch (e) {} }
+async function liveOpen() { // create a room, or take the old one back after the server restarted
+  const j = await api('room', live.room ? {room: live.room, key: live.key} : {});
+  live.room = j.room; live.key = j.key;
+  if (j.boot !== live.boot || j.fresh) { live.boot = j.boot; live.seq = 0; }
+  live.ok = true; liveSaveRoom(); liveBits(); livePub(true);
+}
+async function liveLoop() {
+  if (!live || live.run) return;
+  live.run = true;
+  while (live.want) {
+    try {
+      await whileAsleep();
+      if (!live.ok) await liveOpen();
+      live.ctl = new AbortController();
+      const j = await api(`poll?role=teacher&room=${live.room}&key=${encodeURIComponent(live.key)}&i=${live.seq}&b=${encodeURIComponent(live.boot)}&p=${live.presV}`, null, live.ctl.signal);
+      const news = j.boot !== live.boot || j.seq !== live.seq;
+      live.boot = j.boot; live.seq = j.seq;
+      if (j.inputs && j.inputs.length) liveApply(j.inputs);
+      if (news) liveSaveRoom();
+      if (j.presV !== live.presV) { live.presV = j.presV; live.pres = j.pres || {}; liveBits(); }
+    } catch (e) {
+      if (e.name === 'AbortError') continue;
+      const was = live.ok; live.ok = false; if (was) liveBits();
+      if (e.status === 403) { live.room = ''; live.key = ''; } // the code is taken: open a new room
+      await sleep(e.status === 404 || e.status === 403 ? 300 : 3000);
+    }
+  }
+  live.run = false;
+}
+function liveNewRoom() {
+  live.room = ''; live.key = ''; live.ok = false; live.pres = {}; live.presV = -1;
+  if (live.ctl) live.ctl.abort();
+  liveBits(); liveWant();
+}
+function liveApply(list) { // values from the group devices; the board checks the same limits as for its own buttons
+  if (st.view !== 'play' || st.res) return;
+  let ch = false;
+  for (const m of list) {
+    if (m.step !== st.step) continue;
+    const g = groups(st).find(x => x.id === m.gid); if (!g) continue;
+    for (const c of g.controls) {
+      const v = m.vals ? m.vals[c.id] : undefined;
+      if (c.fixed || typeof v !== 'number' || !Number.isFinite(v)) continue;
+      const n = clamp(Math.round(v), range(c, st));
+      if (n !== st.val[c.id]) { st.val[c.id] = n; ch = true; }
+    }
+    if (typeof m.done === 'boolean' && !!st.done[g.id] !== m.done) { st.done[g.id] = m.done; ch = true; }
+  }
+  if (ch) { if (!gv) updateControls(st); else tafelChanged(); }
+}
+function livePub(now) { // sends the board's state at most every 80 ms, the newest one wins
+  if (!LIVE || !live || !live.key) return;
+  live.dirty = true;
+  if (now) { clearTimeout(live.pubT); live.pubT = 0; livePush(); }
+  else if (!live.pubT) live.pubT = setTimeout(() => { live.pubT = 0; livePush(); }, 80);
+}
+function livePushLater(ms) { if (!live.pubT) live.pubT = setTimeout(() => { live.pubT = 0; livePush(); }, ms); }
+async function livePush() {
+  if (!live || !live.dirty || !live.ok) return; // after a reconnect liveOpen() sends again
+  if (live.busy) { livePushLater(120); return; }
+  live.busy = true; live.dirty = false;
+  try { await api('state', {room: live.room, key: live.key, tab: live.tab, pv: ++live.pv, st}); }
+  catch (e) { live.dirty = true; if (e.status === 404 || e.status === 403) { live.ok = false; liveBits(); } else livePushLater(2000); }
+  finally { live.busy = false; }
+}
+const devWord = n => `${n} ${n === 1 ? 'Gerät' : 'Geräte'}`;
+function devCount() { return live && live.pres ? Object.values(live.pres).reduce((a, b) => a + b, 0) : 0; }
+function liveCountText() {
+  if (!live || !live.room) return 'Noch kein Raum geöffnet';
+  if (!live.ok) return 'Verbindung zum Server wird hergestellt …';
+  const n = devCount(); return n ? devWord(n) + ' verbunden' : 'Noch kein Gerät verbunden';
+}
+function liveBtnText() { return !live || !live.room ? 'Handys verbinden' : `Raum ${live.room} · ${live.ok ? devWord(devCount()) : 'verbindet …'}`; }
+function liveBits() { // board: room code, connected devices, QR code in the open dialog
+  if (!LIVE || gv) return;
+  const b = $('#codeBtn'); if (b && !b.hidden) b.textContent = liveBtnText();
+  const r = $('#lroom'); if (r) r.textContent = live && live.room ? live.room : '–';
+  for (const id of ['#lcount', '#lcount2']) { const e = $(id); if (e) e.textContent = liveCountText(); }
+  for (const el of document.querySelectorAll('.devs[data-dev]')) { const n = live && live.pres ? live.pres[el.dataset.dev] || 0 : 0; el.textContent = n ? devWord(n) : ''; }
+  const q = $('#qrBox');
+  if (q && q.dataset.live && live && live.room && q.dataset.room !== live.room) { q.dataset.room = live.room; const c = $('#codeBig'); if (c) c.textContent = live.room; drawQR(`${BASE_URL}#raum-${live.room}`); }
+}
+
+// Group device side
+function startLive(room) {
+  let gid = '';
+  try { const s = JSON.parse(localStorage.getItem(LVKEY) || 'null'); if (s && s.room === room && typeof s.gid === 'string') gid = s.gid; } catch (e) {}
+  leaveLive();
+  lv = {room, gid, raw: null, st: null, v: -1, boot: '', ok: false, tried: false, known: true, teacher: true, pend: null, sig: '', ctl: null, sendT: 0, expT: 0};
+  gv = 'live'; liveSaveLv(); liveGroupLoop(lv);
+}
+function leaveLive() { if (lv) { if (lv.ctl) lv.ctl.abort(); clearTimeout(lv.sendT); clearTimeout(lv.expT); } lv = null; }
+function liveSaveLv() { try { localStorage.setItem(LVKEY, JSON.stringify({room: lv.room, gid: lv.gid})); } catch (e) {} }
+function okState(s) { return s && typeof s === 'object' && s.set && SCEN[s.set.scen] && s.val && s.fill && s.done && Array.isArray(s.hist) && ['setup', 'play', 'eval'].includes(s.view); }
+async function liveGroupLoop(me) {
+  while (lv === me) {
+    try {
+      await whileAsleep();
+      me.ctl = new AbortController();
+      const j = await api(`poll?role=group&room=${me.room}&gid=${me.gid}&dev=${deviceId()}&v=${me.v}&b=${encodeURIComponent(me.boot)}`, null, me.ctl.signal);
+      if (lv !== me) return;
+      const flags = !me.ok || me.known !== !!j.known || me.teacher !== !!j.teacher;
+      me.ok = true; me.tried = true; me.known = !!j.known; me.teacher = !!j.teacher;
+      if (j.boot !== me.boot || j.v !== me.v) {
+        me.boot = j.boot; me.v = j.v;
+        if (okState(j.st)) { me.raw = {...j.st, set: {...DEF.set, ...j.st.set}}; liveMerge(); }
+        liveRefresh();
+      } else if (flags) liveRefresh();
+    } catch (e) {
+      if (lv !== me) return;
+      if (e.name === 'AbortError') continue;
+      me.tried = true;
+      if (me.ok) { me.ok = false; liveRefresh(); } else liveStatus();
+      await sleep(2500);
+    }
+  }
+}
+function liveMerge() { // the board's state, plus our own values for a moment until the board confirms them
+  if (!lv.raw) return;
+  const s = JSON.parse(JSON.stringify(lv.raw)), p = lv.pend;
+  if (p && Date.now() - p.t < PEND_MS && s.view === 'play' && !s.res && s.step === p.step && p.gid === lv.gid) { Object.assign(s.val, p.vals); s.done[p.gid] = p.done; }
+  if (lv.st) { for (const k of Object.keys(lv.st)) delete lv.st[k]; Object.assign(lv.st, s); } else lv.st = s;
+}
+function liveSig() { const S = lv.st; return S ? [S.view, S.step, !!S.res, S.hist.length, lv.gid, encode(S.set), liveGroup() ? 1 : 0].join('|') : 'leer'; }
+function liveRefresh() {
+  if (gv !== 'live' || !lv) return;
+  if (liveSig() !== lv.sig) { render(); return; }
+  if (liveGroup() && lv.st.view === 'play') updateControls(lv.st);
+  liveStatus();
+}
+function liveSend(done) { // done: null after a value change (then the group is no longer finished), true or false from the button
+  const g = liveGroup(), S = lv && lv.st; if (!g || !S || locked(S)) return;
+  const vals = {}; for (const c of g.controls) if (!c.fixed) vals[c.id] = S.val[c.id];
+  const d = done === null ? false : !!done;
+  S.done[g.id] = d;
+  const me = lv, msg = {room: lv.room, gid: g.id, dev: deviceId(), step: S.step, vals, done: d};
+  lv.pend = {t: Date.now(), step: S.step, gid: g.id, vals, done: d};
+  lv.out = msg;
+  liveDoneBtn();
+  // at most one message every 150 ms while a button is held; always the newest values; a few retries
+  const send = (m, n) => api('input', m).catch(() => { if (lv !== me) return; if (n < 3 && me.last === m) setTimeout(() => send(m, n + 1), 1200); else { me.ok = false; liveStatus(); } });
+  const flush = () => { lv.sendT = 0; if (lv.out) { const m = lv.out; lv.out = null; lv.last = m; send(m, 1); } };
+  if (done !== null) { clearTimeout(lv.sendT); flush(); }
+  else if (!lv.sendT) lv.sendT = setTimeout(() => { if (lv === me) flush(); }, 150);
+  clearTimeout(lv.expT); lv.expT = setTimeout(() => { if (lv === me) { liveMerge(); liveRefresh(); } }, PEND_MS + 150);
+}
+function liveDoneBtn() {
+  const b = $('#ldone'), g = liveGroup(); if (!b || !g) return;
+  const on = !!lv.st.done[g.id];
+  b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Als fertig gemeldet' : 'Fertig'; b.disabled = locked(lv.st);
+  const c = document.querySelector(`.card[data-g="${g.id}"]`); if (c) c.classList.toggle('is-done', on);
+}
+function liveStatusText() {
+  if (!lv) return '';
+  if (!lv.ok) return lv.tried ? 'Keine Verbindung zum Server. Neuer Versuch läuft …' : 'Verbinde … Beim ersten Aufruf am Tag kann der Server bis zu einer Minute zum Starten brauchen.';
+  if (!lv.known) return `Raum ${lv.room} ist gerade nicht offen. Stimmt der Code? Ist die Tafel gestartet?`;
+  if (!lv.teacher) return 'Die Tafel ist gerade nicht verbunden. Eure Eingaben kommen an, sobald sie wieder da ist.';
+  return 'Verbunden mit der Tafel';
+}
+function liveStatus() { const e = $('#lstat'); if (!e || !lv) return; e.textContent = liveStatusText(); e.className = 'lstat' + (lv.ok && lv.known && lv.teacher ? ' on' : ''); }
+function liveHTML() {
+  const S = lv.st, g = liveGroup(), stat = '<p class="lstat" id="lstat"></p>';
+  const foot = `<div class="pfoot btns">${g ? '<button type="button" class="ghost" data-act="lleave">Anderes Kraftwerk</button>' : ''}<button type="button" class="ghost" data-act="lcode">Anderer Raumcode</button></div>`;
+  if (!S) return `<div class="wrap gjoin"><section class="panel"><h1>Raum ${lv.room}</h1>${stat}<p class="mut">Sobald die Tafel verbunden ist, wählt ihr hier euer Kraftwerk.</p>${foot}</section></div>`;
+  if (!g) return `<div class="wrap gjoin"><section class="panel"><h1>Raum ${lv.room}: Welches Kraftwerk steuert ihr?</h1>${stat}
+    <p class="okline">${esc(SC(S).name)}</p><p class="mut small">${esc(setText(S.set))}</p>
+    ${S.view === 'setup' ? '<p class="note info">Die Lehrkraft richtet das Spiel gerade ein. Ihr könnt euer Kraftwerk schon wählen.</p>' : ''}
+    <div class="plants">${groups(S).map(x => `<button type="button" class="plant" data-act="lpick" data-g="${x.id}" style="--c:var(--c-${x.dot})"><b>${x.name}</b><span>${x.sub}</span></button>`).join('')}</div>${foot}</section></div>`;
+  if (S.view === 'setup') return `<div class="wrap gjoin"><section class="panel"><p class="when">Raum ${lv.room} · Gruppe ${g.name}</p><h1>Gleich geht es los</h1>${stat}
+    <p>Die Lehrkraft richtet das Spiel gerade ein (${esc(SC(S).name)}). Sobald es startet, stellt ihr hier euren Wert ein.</p>${foot}</section></div>`;
+  if (S.view === 'eval') return liveEndHTML(g, S, stat, foot);
+  const s = S.step, r = S.res ? S.hist[s] : null;
+  return `<div class="wrap pult">
+    <header class="phead"><p class="when">${s === 0 ? 'Startaufstellung · ' : ''}Schritt ${s + 1} von 12 · ${esc(SC(S).short)}</p><h1 class="time">${slot(s)}</h1></header>
+    <div class="pmain">
+      ${cardHTML(g, S, false)}
+      ${r ? `<section class="panel lres s-${r.status}">${resultInfoHTML(r)}<p class="mut small">Gleich geht es an der Tafel mit dem nächsten Zeitschritt weiter.</p>${stat}</section>`
+        : `<section class="panel say"><p class="mut">Euer Wert steht so an der Tafel:</p><p class="sayval" id="sayVal"></p>
+        <div class="btns"><button type="button" class="go" id="ldone" data-act="ldone" aria-pressed="false">Fertig</button></div>
+        <p class="mut small">„Fertig“ zeigt der Tafel, dass ihr euch entschieden habt. Ändert ihr danach noch etwas, tippt noch einmal darauf.</p>${stat}</section>`}
+    </div>
+    <aside class="panel plage"><h2 class="small mut">Lage</h2>${lageHTML(S, false)}<div class="fig" id="pFig"></div></aside>
+    ${foot}
+  </div>`;
+}
+function liveEndHTML(g, S, stat, foot) {
+  const set = S.set; let e = 0, neg = 0, k = 0, co2 = 0, curt = 0;
+  const ok = S.hist.filter(h => h.status !== 'r').length;
+  S.hist.forEach((h, i) => { for (const c of g.controls) { const v = h.out ? h.out[c.id] || 0 : 0;
+    if (v > 0) { e += v * 2; k += v * KWH * c.cost / 100 + v * 2 * c.co2 * set.co2; co2 += v * 2 * c.co2; } else if (v < 0) neg += -v * 2;
+    if (c.avail) curt += (avail({set}, c.avail, i, false) - v) * 2; } });
+  return `<div class="wrap pult">
+    <header class="phead"><p class="when">${esc(SC(S).short)} · Gruppe ${g.name} · Raum ${lv.room}</p><h1 class="time">Der Tag ist vorbei</h1></header>
+    <section class="panel pfoot"><p>Die Klasse hat ${ok} von ${S.hist.length} Zeitschritten geschafft. Die ganze Auswertung zeigt die Lehrkraft an der Tafel. Euer Beitrag über den Tag:</p>
+      <div class="kpis">${kpi(nf(e), 'GWh', 'Strom eingespeist')}${neg ? kpi(nf(neg), 'GWh', g.id === 'h2' ? 'für Elektrolyse genutzt' : 'eingespeichert') : ''}${kpi(nf(k / 1e6, 1), 'Mio €', 'Kosten inkl. CO₂')}${kpi(nf(co2), 't', 'CO₂')}${curt ? kpi(nf(curt), 'GWh', 'abgeregelt') : ''}</div>
+      ${stat}${foot}</section></div>`;
+}
+function showLiveShare() {
+  liveWant();
+  openModal('Handys und Tablets verbinden', `<div class="share"><div class="qr" id="qrBox" data-live="1"><p>Raum wird geöffnet …</p></div><div>
+    <p class="codebig" id="codeBig">${live.room || '…'}</p><p>Raumcode für die Gruppen</p>
+    <ol><li>Die Gruppen scannen den QR-Code. Ohne Scanner: diese Seite öffnen, „Gruppenansicht öffnen“ antippen und den Raumcode eingeben.</li><li>Jede Gruppe wählt ihr Kraftwerk. Was sie einstellt, erscheint sofort an der Tafel; mit „Fertig“ meldet sie ihren Wert.</li><li>Ausgewertet wird an der Tafel. Werte lassen sich dort jederzeit auch selbst ändern.</li></ol>
+    <p class="lcount" id="lcount2">${liveCountText()}</p>
+    <p class="urltxt" id="urlTxt"></p>
+    <div class="btns"><button type="button" class="ghost" id="copyLink">Link kopieren</button><button type="button" class="ghost" id="newRoom">Neuen Raum öffnen</button></div>
+    <p class="mut small">Ein neuer Raum trennt alle verbundenen Geräte, etwa für die nächste Klasse.</p></div></div>`, [{label: 'Schließen', cls: 'go'}]);
+  if (live.room) { $('#qrBox').dataset.room = live.room; drawQR(`${BASE_URL}#raum-${live.room}`); }
+  $('#copyLink').addEventListener('click', e => { const b = e.currentTarget, u = $('#urlTxt').textContent; if (!u) return; try { navigator.clipboard.writeText(u).then(() => { b.textContent = 'Kopiert'; }, () => { b.textContent = 'Bitte oben markieren'; }); } catch (err) { b.textContent = 'Bitte oben markieren'; } });
+  $('#newRoom').addEventListener('click', liveNewRoom);
+}
+
 let rep = 0;
 const stopRep = () => { clearTimeout(rep); rep = 0; };
 addEventListener('pointerup', stopRep); addEventListener('pointercancel', stopRep); addEventListener('blur', stopRep);
@@ -924,7 +1220,7 @@ const app = $('#app');
 app.addEventListener('contextmenu', e => { if (e.target.closest('.pm')) e.preventDefault(); });
 app.addEventListener('pointerdown', e => {
   const b = e.target.closest('.pm'); const S = act();
-  if (!b || b.disabled || e.button > 0 || (S === st ? st.res : S.fin)) return;
+  if (!b || b.disabled || e.button > 0 || locked(S)) return;
   e.preventDefault();
   const id = b.closest('.ctl').dataset.c, d = +b.dataset.d;
   stopRep(); setVal(S, id, S.val[id] + d);
@@ -956,7 +1252,12 @@ app.addEventListener('click', e => {
     catch (err) { b.textContent = 'Bitte unten markieren'; const d = $('details'); if (d) d.open = true; }
   }
   else if (a === 'toGroup') { gv = 'join'; joinCode = ''; render(); scrollTo(0, 0); }
-  else if (a === 'toTeacher') { gv = null; clearHash(); render(); scrollTo(0, 0); }
+  else if (a === 'toTeacher') { gv = null; leaveLive(); clearHash(); if (LIVE) liveInit(); render(); scrollTo(0, 0); }
+  else if (a === 'ljoin') { if (ROOM_RE.test(joinCode)) { startLive(joinCode); setHash('raum-' + joinCode); render(); scrollTo(0, 0); } }
+  else if (a === 'lpick') { if (lv) { lv.gid = b.dataset.g; lv.pend = null; liveSaveLv(); if (lv.ctl) lv.ctl.abort(); render(); scrollTo(0, 0); } }
+  else if (a === 'lleave') { if (lv) { lv.gid = ''; lv.pend = null; liveSaveLv(); if (lv.ctl) lv.ctl.abort(); render(); scrollTo(0, 0); } }
+  else if (a === 'lcode') { joinCode = lv ? lv.room : ''; leaveLive(); gv = 'join'; clearHash(); render(); scrollTo(0, 0); }
+  else if (a === 'ldone') { if (lv && lv.st && liveGroup()) liveSend(!lv.st.done[lv.gid]); }
   else if (a === 'gpick') { const set = decode(joinCode); if (!set) return; if (ps && ps.code === joinCode && ps.gid === b.dataset.g) { gv = 'pult'; setHash('gruppe-' + joinCode); render(); scrollTo(0, 0); } else startPult(joinCode, set, b.dataset.g); }
   else if (a === 'gnext') pultNext();
   else if (a === 'gback') pultBack();
@@ -990,15 +1291,18 @@ $('#endBtn').addEventListener('click', () => {
 });
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
-addEventListener('hashchange', () => { if (readHash()) render(); else if (gv) { gv = null; render(); } });
+addEventListener('hashchange', () => { if (readHash()) render(); else if (gv) { gv = null; leaveLive(); if (LIVE) liveInit(); render(); } });
 
 function start(data) {
   if (data && data.st && data.st.set) { st = data.st; if (data.ps !== undefined) ps = data.ps; gv = data.gv || null; joinCode = data.joinCode || ''; }
   else if (data && data.view && data.set) st = data;
+  else { const t = loadTafel(); if (t) st = t; }
   st.set = {...DEF.set, ...st.set};
   if (!SCEN[st.set.scen] || !Array.isArray(st.hist)) st = JSON.parse(JSON.stringify(DEF));
   if (gv === 'pult' && !ps) gv = null;
+  if (gv === 'live') gv = null;
   readHash();
+  if (LIVE && !gv) liveInit();
   render();
 }
 if (window.claude?.hot?.snapshot) window.claude.hot.snapshot(() => ({st, ps, gv, joinCode}));
