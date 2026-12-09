@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cob);outline-of
 .sbtn button:hover{background:rgba(255,255,255,.14)}
 </style>
 <header class="strip">
-  <div class="brand"><strong>Kraftwerksspiel</strong><span id="stripScen">Strom für Deutschland – 24 Stunden in 12 Zeitschritten</span></div>
+  <div class="brand"><strong>Kraftwerksspiel</strong><span id="stripScen">Planspiel zu erneuerbaren Energien</span></div>
   <ol class="track" id="track" aria-label="Zeitschritte des Tages" hidden></ol>
   <div class="sbtn"><button id="codeBtn" class="code" type="button" hidden>Code</button><button id="helpBtn" type="button">Kurzanleitung</button><button id="endBtn" type="button" hidden>Spiel beenden</button></div>
 </header>
@@ -91,7 +91,6 @@ th{font-weight:600}
 .scen{text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-height:44px}
 .scen b{font:600 17px/1.2 var(--disp)}
 .scen span{font-size:14px;color:var(--mut);line-height:1.4}
-.scen em{font-style:normal;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .scen[aria-pressed=true]{border-color:var(--cob);background:var(--zone);box-shadow:inset 0 0 0 1px var(--cob)}
 .presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
 .presets span{font-size:15px;font-weight:500;margin-right:4px}
@@ -109,8 +108,6 @@ th{font-weight:600}
 .codebox b{font:600 30px/1.1 var(--disp);letter-spacing:.08em}
 .side{display:grid;gap:16px;align-content:start}
 .setup .fig{flex:none;height:min(56vh,480px);min-height:300px}
-.howto h2{margin-top:0}
-.howto ol{margin:8px 0 0;padding-left:1.3em}.howto li{margin:4px 0}
 .mini{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0;font-size:15px}
 .mini div{display:flex;gap:6px}.mini dt{color:var(--mut)}.mini dd{margin:0;font-weight:600;white-space:nowrap}
 @media (max-width:900px){.setup .top{grid-template-columns:minmax(0,1fr)}}
@@ -339,7 +336,7 @@ const OPTS = [
   {k: 'kohle', sec: 'kw', label: 'Kohle', items: [[true,'mit Kohle'], [false,'Kohleausstieg']]},
   {k: 'kern', sec: 'kw', label: 'Kernkraft (fiktiv)', items: [['aus','aus'], ['2022','4 GW wie 2022'], ['2010','20 GW wie 2010']]},
   {k: 'fusion', sec: 'kw', label: 'Fusion (Zukunft)', items: [['aus','aus'], ['an','an'], ['risiko','an, mit Ausfallrisiko']]},
-  {k: 'geo', sec: 'kw', label: 'Geothermie', items: [['vision','2 GW (Ausbau-Vision)'], ['real','0,05 GW (Stand heute)']]},
+  {k: 'geo', sec: 'kw', label: 'Geothermie', items: [['vision','2 GW (Ausbau-Vision)'], ['real','0,05 GW (heute, entfällt)']]},
   {k: 'co2', sec: 'kw', label: 'CO₂-Preis', items: [[0,'0 €/t'], [80,'80 €/t'], [200,'200 €/t']]},
   {k: 'live', sec: 'kw', label: 'Summe beim Einstellen', items: [[true,'sichtbar'], [false,'verdeckt']]}
 ];
@@ -381,9 +378,11 @@ function buildGroups(set) {
     {id: 'wasser', name: 'Wasserkraft', sub: 'Flusskraftwerke und Pumpspeicher', dot: 'lauf', controls: [
       {id: 'lauf', name: 'Laufwasser', fixed: true, cost: 5, co2: 0, ren: true},
       {id: 'psw', name: 'Pumpspeicher', min: -6, max: 6, store: 'psw', cost: 5, co2: 0}]},
-    {id: 'geo', name: 'Geothermie', sub: set.geo === 'real' ? 'Stand heute 0,05 GW, weniger als 1 Einheit' : 'Ausbau-Vision', dot: 'geo', controls: [{id: 'geo', name: 'Geothermie', min: 0, max: set.geo === 'real' ? 0 : 2, ramp: 1, base: true, cost: 15, co2: 0, ren: true}]},
+    // with today's 0.05 GW (less than one unit) geothermal energy gets no group of its own
+    set.geo === 'real' ? null : {id: 'geo', name: 'Geothermie', sub: 'Ausbau-Vision', dot: 'geo', controls: [{id: 'geo', name: 'Geothermie', min: 0, max: 2, ramp: 1, base: true, cost: 15, co2: 0, ren: true}]},
     {id: 'bio', name: 'Biomasse', sub: 'Biogas und Holz', dot: 'bio', controls: [{id: 'bio', name: 'Biomasse', min: 2, max: 9, ramp: 2, cost: 20, co2: 0, ren: true}]}
-  ];
+
+  ].filter(Boolean);
   if (set.gas) g.push({id: 'gas', name: 'Gaskraftwerke', sub: 'Erdgas, schnell regelbar', dot: 'gas', controls: [{id: 'gas', name: 'Gas', min: 0, max: 30, ramp: 10, cost: 9, co2: 400}]});
   if (set.h2 === 'gruen' || set.h2 === 'blau') {
     const gr = set.h2 === 'gruen';
@@ -495,7 +494,7 @@ function renderStrip() {
     return;
   }
   const play = st.view !== 'setup', sc = SC(st);
-  $('#stripScen').textContent = play ? sc.name : 'Strom für Deutschland – 24 Stunden in 12 Zeitschritten';
+  $('#stripScen').textContent = play ? sc.name : 'Planspiel zu erneuerbaren Energien';
   codeB.hidden = false; codeB.textContent = LIVE ? liveBtnText() : 'Code ' + encode(st.set);
   tr.hidden = !play; endB.hidden = !play;
   endB.textContent = st.view === 'eval' ? 'Neues Spiel' : 'Spiel beenden';
@@ -523,8 +522,7 @@ function legendDay(fc) {
 
 function setupHTML() {
   const sc = SC(st), gs = groups(st), code = encode(st.set);
-  const scens = Object.entries(SCEN).map(([k, s]) => { const T = {set: {...st.set, scen: k}}, su = s.demand.map((_, i) => avail(T, 'sun', i, true)), wi = s.demand.map((_, i) => avail(T, 'wind', i, true));
-    return `<button type="button" class="scen" data-act="scen" data-v="${k}" aria-pressed="${k === st.set.scen}"><b>${s.name}</b><span>${s.desc}</span><em>Bedarf ${Math.min(...s.demand)}–${Math.max(...s.demand)} GW · Sonne bis ${Math.max(...su)} · Wind ${Math.min(...wi)}–${Math.max(...wi)}</em></button>`; }).join('');
+  const scens = Object.entries(SCEN).map(([k, s]) => `<button type="button" class="scen" data-act="scen" data-v="${k}" aria-pressed="${k === st.set.scen}"><b>${s.name}</b><span>${s.desc}</span></button>`).join('');
   const presets = PRESETS.map((p, i) => `<button type="button" class="preset" data-act="preset" data-i="${i}" aria-pressed="${Object.entries(p.set).every(([k, v]) => st.set[k] === v)}">${p.name}</button>`).join('');
   const rows = sec => OPTS.map((o, oi) => o.sec !== sec ? '' : `<div class="opt"><span id="ol${oi}">${o.label}</span><div class="seg" role="radiogroup" aria-labelledby="ol${oi}">${o.items.map(([v, l], i) => `<button type="button" role="radio" aria-checked="${st.set[o.k] === v}" data-act="opt" data-o="${oi}" data-i="${i}">${l}</button>`).join('')}</div></div>`).join('');
   const resid = Math.max(...sc.demand.map((d, i) => d - avail(st, 'sun', i, true) - avail(st, 'wind', i, true)));
@@ -532,31 +530,23 @@ function setupHTML() {
   const su = sc.demand.map((_, i) => avail(st, 'sun', i, true)), wi = sc.demand.map((_, i) => avail(st, 'wind', i, true));
   return `<div class="wrap setup"><section class="top">
     <div class="panel">
-      <h1>Strom für Deutschland, einen Tag lang</h1>
-      <p class="lead">Jede Gruppe steuert ein Kraftwerk. In jedem der 12 Zeitschritte muss die eingespeiste Leistung den Bedarf decken, bei möglichst geringen Kosten und wenig CO₂.</p>
+      <h1>Versorge Deutschland mit Strom</h1>
       <h2>Szenario</h2><div class="scens">${scens}</div>
       <h2>Strommix und Ausbau</h2>
       <div class="presets"><span>Schnellwahl:</span>${presets}</div>
       <div class="opts">${rows('mix')}</div>
       <h2>Weitere Kraftwerke und Regeln</h2><div class="opts">${rows('kw')}</div>
-      <p class="groups"><b>${gs.length} Gruppen:</b> ${gs.map(g => g.name).join(', ')}. Bei kleinen Klassen übernimmt eine Gruppe zwei Kraftwerke.</p>
+      <p class="groups"><b>${gs.length} Gruppen:</b> ${gs.map(g => g.name).join(', ')}</p>
       ${LIVE ? `<div class="codebox"><div><span>Handys und Tablets der Gruppen verbinden</span><b id="lroom">${live && live.room ? live.room : '–'}</b><span id="lcount">${liveCountText()}</span></div><button type="button" class="ghost" data-act="share">QR-Code zeigen</button></div>`
         : `<div class="codebox"><div><span>Code für die Gruppenansicht auf Schülergeräten</span><b>${code}</b></div><button type="button" class="ghost" data-act="share">QR-Code und Link</button></div>`}
-      <div class="btns"><button type="button" class="go" data-act="start">Spiel starten</button><button type="button" class="ghost" data-act="help">Kurzanleitung</button><button type="button" class="ghost" data-act="toGroup">Gruppenansicht öffnen</button></div>
+      <div class="btns"><button type="button" class="go" data-act="start">Spiel starten</button><button type="button" class="ghost" data-act="toGroup">Gruppenansicht öffnen</button></div>
     </div>
     <div class="side"><div class="panel chartbox">
-      <div class="chead"><h2>Vorschau ${esc(sc.short)}: Bedarf und Prognose für Sonne und Wind</h2>${legendDay(true)}</div>
+      <div class="chead"><h2>Vorschau: ${esc(sc.short)}</h2>${legendDay(true)}</div>
       <div class="fig" id="dayFig"></div>
       <dl class="mini"><div><dt>Spitzenbedarf</dt><dd>${Math.max(...sc.demand)} GW</dd></div><div><dt>Sonne bis</dt><dd>${Math.max(...su)} GW</dd></div><div><dt>Wind</dt><dd>${Math.min(...wi)} bis ${Math.max(...wi)} GW</dd></div><div><dt>höchste Residuallast</dt><dd>${resid} GW</dd></div><div><dt>steuerbar inkl. Speicher</dt><dd class="${disp < resid ? 'warnTxt' : ''}">${disp} GW</dd></div></dl>
       ${disp < resid ? `<p class="note">In der Spitze fehlen bis zu ${resid - disp} GW, selbst wenn alle Kraftwerke und Speicher voll liefern. Dieser Tag ist mit diesen Einstellungen nicht ganz zu schaffen.</p>` : ''}
-    </div>
-    <div class="panel howto"><h2>So läuft das Spiel</h2><ol>
-      <li>Jede Gruppe übernimmt eine Kraftwerksart.</li>
-      <li>In jedem Zeitschritt: Lage lesen, kurz beraten, Wert ansagen.</li>
-      <li>${LIVE ? 'Die Gruppen stellen ihren Wert am eigenen Gerät ein, oder die Lehrkraft stellt ihn an der Tafel ein. Dann wertet die Lehrkraft aus' : 'Die Lehrkraft stellt die Werte ein und wertet aus'}: Die Ampel zeigt, ob das Netz stabil bleibt.</li>
-      <li>Nach 12 Schritten folgt die Auswertung mit Kosten, CO₂ und Strommix.</li>
-      <li>Wer mag, steuert sein Kraftwerk auf dem Handy: QR-Code zeigen, Gruppen wählen ihr Kraftwerk.</li>
-    </ol></div></div>
+    </div></div>
   </section></div>`;
 }
 
