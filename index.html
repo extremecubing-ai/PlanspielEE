@@ -39,6 +39,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cob);outline-of
 .track li.cur{outline:2px solid #fff;outline-offset:1px;background:rgba(255,255,255,.32)}
 .track li.g{background:#1f9d57}.track li.y{background:#f2b632;color:#1d1400}.track li.r{background:#d93a33}
 .track li.d{background:rgba(255,255,255,.62);color:#0b1a4a}
+.track li.day{flex:none;background:transparent;font-size:14px;font-weight:600;padding:0 6px 0 0}
 .sbtn{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
 .sbtn button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.65);border-radius:8px;padding:0 14px;min-height:44px;font-size:15px;font-weight:500}
 .sbtn button[hidden]{display:none}
@@ -92,6 +93,10 @@ th{font-weight:600}
 .scen b{font:600 17px/1.2 var(--disp)}
 .scen span{font-size:14px;color:var(--mut);line-height:1.4}
 .scen[aria-pressed=true]{border-color:var(--cob);background:var(--zone);box-shadow:inset 0 0 0 1px var(--cob)}
+.scen.wide{grid-column:1/-1}
+.wx{margin-top:12px}
+.seg .reroll{background:transparent;border-style:dashed}
+.seg button:disabled{opacity:.4;cursor:default}
 .presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
 .presets span{font-size:15px;font-weight:500;margin-right:4px}
 .preset{background:var(--zone);color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;font-size:15px;font-weight:500}
@@ -140,6 +145,65 @@ th{font-weight:600}
 .dock.s-r{background:var(--badBg);border-top-color:var(--bad)}.s-r .lamp{background:var(--bad)}
 .dock .lamp{animation:pop .45s ease-out}
 .evl{font-weight:600;color:var(--bad)}
+/* board while playing: control panel and day chart on top, every power plant below, all on one screen */
+.playv{display:flex;flex-direction:column;gap:10px;padding:10px max(1.2vw,12px) 12px;max-width:1920px;margin:0 auto;min-height:calc(100dvh - var(--sh,58px))}
+.ptop{flex:1 1 auto;display:grid;grid-template-columns:clamp(300px,36vw,540px) minmax(0,1fr);gap:10px;min-height:0}
+.ptop .chartbox{padding:8px 14px 6px;gap:2px;min-height:200px}
+.ptop .legend{font-size:13px}
+.ptop .fig{min-height:130px}
+.cnotes{display:flex;flex-wrap:wrap;gap:6px}
+.cnotes .note{margin:0;padding:3px 10px;font-size:14px}
+.lst{display:flex;flex-direction:column;gap:8px;padding:10px 14px}
+.lhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.lhead .time{margin:0;font-size:clamp(24px,2.2vw,34px)}
+.lhead .when{font-size:14px}
+.lfacts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin:0}
+.lfacts dt{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lfacts dd{margin:0;font:600 clamp(19px,1.6vw,25px)/1.15 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lfacts dd small{font-size:.6em;font-weight:500}
+.lrow{display:flex;align-items:center;gap:8px 12px}
+.lcol{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.lcol>.lst{flex:none}
+.mpanel{flex:1 1 0;min-height:0;position:relative;padding:0;overflow:hidden}
+.mpanel[hidden]{display:none}
+.mfig{position:absolute;inset:0;padding:7px 14px;display:flex;flex-direction:column}
+.mh,.mr{display:grid;grid-template-columns:var(--nw,96px) minmax(0,1.3fr) minmax(0,1fr);column-gap:14px;align-items:center}
+.mh{height:24px;margin-bottom:2px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line);white-space:nowrap}
+.mh span{overflow:hidden;text-overflow:ellipsis}
+.mh .mcp{display:inline-block;width:14px;height:10px;margin:0 5px 0 12px;vertical-align:-1px;border-radius:2px;background:repeating-linear-gradient(135deg,var(--mut) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--mut)}
+.mr{height:var(--rh);font-size:var(--mf);line-height:1.1}
+.mr.off{opacity:.36}
+.mn{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn i{flex:none;width:.7em;height:.7em;border-radius:3px;background:var(--c)}
+.mb{display:grid;grid-template-columns:minmax(0,1fr) 4.7em;align-items:center;gap:8px}
+.mt{display:flex;height:max(8px,calc(var(--rh) * .48))}
+.mt b{display:block;flex:none;height:100%;background:var(--c)}
+.mt b:first-child{border-radius:3px 0 0 3px}.mt b:last-child{border-radius:0 3px 3px 0}.mt b:only-child{border-radius:3px}
+.mt b.cp{background:repeating-linear-gradient(135deg,var(--c) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--c)}
+.mb em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mb em.z{color:var(--mut);font-weight:400}
+.mfoot{margin:auto 0 0;font-size:12px;color:var(--mut)}
+.mfig .sh{margin:0 0 4px;height:20px;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr{display:grid;grid-template-columns:5.2em minmax(0,1fr) 6.4em;column-gap:10px;align-items:center;height:var(--rh);font-size:var(--mf)}
+.sl{color:var(--mut)}
+.sb{display:flex;height:calc(var(--rh) * .72);border-radius:4px;overflow:hidden;background:var(--zone)}
+.sb b{flex:none;height:100%;background:var(--c);color:#fff;font-weight:600;font-size:.86em;line-height:calc(var(--rh) * .72);padding-left:5px;white-space:nowrap;overflow:hidden;text-shadow:0 0 3px rgba(0,0,0,.85);box-shadow:inset -1px 0 0 var(--card)}
+.sr em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lst .why{margin:0;font-size:14px;display:none}
+@media (min-height:760px){.lst .why{display:block}}
+.lrow .go{flex:none;min-height:48px}
+.lrow .ghost{flex:none;min-height:48px}
+.lst .bopen{flex:1 1 0;font-size:14px;color:var(--mut);margin:0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lst.s-g{background:var(--okBg);border-color:var(--ok)}.lst.s-y{background:var(--warnBg);border-color:var(--warn)}.lst.s-r{background:var(--badBg);border-color:var(--bad)}
+.resl{display:flex;gap:10px;align-items:center}
+.resl .lamp{width:28px;height:28px;animation:pop .45s ease-out}
+.resl .dinfo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.resl .dinfo h2{font-size:19px}
+.resl .dinfo p{margin:0;font-size:14px}
+.resl .hz{font-size:18px}
+.season{margin-bottom:16px}.season h2{font-size:22px}.season p{margin:4px 0 12px}.season .kpis{margin:0}.season .kpi{background:var(--card)}
+.season.s-g{background:var(--okBg);border-color:var(--ok)}.season.s-r{background:var(--badBg);border-color:var(--bad)}
+@media (max-width:900px){.ptop{grid-template-columns:minmax(0,1fr)}.ptop .chartbox{min-height:300px}}
 @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 @media (max-width:600px){.dock{gap:8px 12px;padding:10px 12px}.dock .lamp{width:28px;height:28px}.dinfo{flex:1 1 200px}.dinfo h2{font-size:18px}.dock p{font-size:14px}.bsum{font-size:16px}.bopen{display:none}.hz{font-size:18px}.dbtn .go,.dbtn .ghost{min-height:44px;font-size:16px;padding:0 14px}}
 </style>
@@ -174,7 +238,31 @@ th{font-weight:600}
 .rng{margin:0;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
 .bar{height:10px;border-radius:5px;background:var(--zone);border:1px solid var(--line);overflow:hidden;margin-top:2px}
 .bar i{display:block;height:100%;background:var(--c);transition:width .3s}
-@media (max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}}
+.playv .cards{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;grid-auto-flow:row dense}
+.card.t{padding:7px 12px 8px;gap:4px}
+.card.t header{gap:6px}
+.card.t h3{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.t h3 .nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;letter-spacing:inherit;text-align:left}
+.card.t h3 .nm:hover{text-decoration:underline dotted;text-underline-offset:3px}
+.card.t .done{min-height:30px;padding:0 10px;font-size:13px}
+.card.t .cc{display:flex;flex-direction:column;gap:4px}
+.card.t .ctl{grid-template-columns:42px minmax(0,1fr) 42px;gap:6px}
+.card.t .pm{height:42px;font-size:26px}
+.card.t .val input{font-size:32px;width:3.1ch}
+.card.t .val span{font-size:14px}
+.card.t .rng{font-size:13px}
+.card.t .max{min-height:28px;padding:0 8px;font-size:13px}
+.card.t .max[hidden]{display:none}
+.card.t .rngrow{flex-wrap:nowrap;min-height:28px}
+.card.t .fixed{margin:0;font-size:14px}
+.card.t .cname{margin:0;font-size:14px}
+.card.duo{grid-column:span 2}
+.card.duo .ccs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.stl .bar{flex:1 1 40px;margin:0}
+@media (min-width:1500px) and (min-height:880px){.ptop{grid-template-columns:clamp(300px,33vw,640px) minmax(0,1fr)}.playv .cards{grid-template-columns:repeat(auto-fill,minmax(222px,1fr))}.card.t h3{font-size:19px}.card.t .ctl{grid-template-columns:50px minmax(0,1fr) 50px}.card.t .pm{height:50px;font-size:30px}.card.t .val input{font-size:40px}.card.t .rng,.card.t .fixed,.card.t .cname{font-size:15px}.card.t .done{min-height:36px;font-size:14px}.lfacts dd{font-size:30px}.lhead .time{font-size:38px}}
+@media (max-width:1100px){.playv .cards{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}.card.t .ctl{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}.card.t .pm{height:40px}.card.t .val input{font-size:28px}}
+@media (max-width:600px){.cards,.playv .cards{grid-template-columns:minmax(0,1fr)}.card.duo{grid-column:auto}.card.duo .ccs{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
 .pult{display:grid;gap:16px;max-width:1200px}
@@ -191,6 +279,19 @@ th{font-weight:600}
 .say p{margin:0}
 .sayval{font:600 clamp(28px,6vw,44px)/1.15 var(--disp);margin:4px 0 0!important;font-variant-numeric:tabular-nums}
 .plage .fig{min-height:220px;margin-top:12px}
+.eck>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.eck>summary::-webkit-details-marker{display:none}
+.eck>summary::before{content:"";flex:none;align-self:center;width:0;height:0;border:6px solid transparent;border-left:8px solid var(--mut);border-right:0;transition:transform .15s}
+.eck[open]>summary::before{transform:rotate(90deg)}
+.eck>summary b{font:600 19px/1.2 var(--disp);color:var(--ink)}
+.eck>summary span{color:var(--mut);font-size:14px}
+.eck h3,.eckm h3{font-size:16px;margin:14px 0 2px}
+.eckl{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:7px 14px;margin:10px 0 0;font-size:15px;line-height:1.35}
+.eckl div{display:contents}
+.eckl dt{color:var(--mut)}
+.eckl dd{margin:0}
+.gjoin .eck{margin-top:14px;background:var(--zone)}
+@media (max-width:420px){.eckl{grid-template-columns:minmax(0,1fr);gap:0}.eckl dd{margin-bottom:7px}}
 .gjoin{max-width:980px}
 .gjoin h1{font-size:clamp(28px,4vw,40px);line-height:1.08}
 .gjoin .lead{color:var(--mut);margin:8px 0 18px;max-width:60ch}
@@ -263,10 +364,10 @@ textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,Consolas,monospa
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h2 id="mTitle"></h2><div id="mBody"></div><div class="btns" id="mBtns"></div></div></div>
 
 <template id="tplHelp">
-<p><b>Ziel:</b> In jedem der 12 Zeitschritte (je 2 Stunden) muss die eingespeiste Leistung den Strombedarf decken, bei möglichst geringen Kosten und wenig CO₂.</p>
+<p><b>Ziel:</b> In jedem Zeitschritt (je 2 Stunden, 12 pro Tag) muss die eingespeiste Leistung den Strombedarf decken, bei möglichst geringen Kosten und wenig CO₂.</p>
 <h3>So läuft ein Zeitschritt</h3>
 <ol>
-<li>Lage lesen: Bedarf, Angebot von Sonne und Wind, Prognose für die nächsten Stunden.</li>
+<li>Lage lesen: Bedarf und Tagesverlauf. Gestrichelte Säulen sind die Prognose für Sonne und Wind.</li>
 <li>Die Gruppen beraten kurz (etwa eine Minute) und sagen ihren Wert an.</li>
 <li>Die Lehrkraft stellt die Werte mit Plus und Minus ein oder tippt die Zahl und hakt die Gruppe als „fertig“ ab.</li>
 <li>„Zeitschritt auswerten“: Die Ampel zeigt, ob das Netz stabil bleibt.</li>
@@ -277,10 +378,14 @@ textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,Consolas,monospa
 <li>1 Einheit = 1 Gigawatt (GW). Ein Zeitschritt dauert 2 Stunden, also liefert 1 GW darin 2 GWh Energie.</li>
 <li>Startaufstellung: Im ersten Zeitschritt wählt jedes Kraftwerk seinen Wert frei. Danach gelten die Änderungsgrenzen pro Schritt.</li>
 <li>Speicher: Plus heißt einspeisen, Minus heißt laden. Beim Laden geht Energie verloren (Batterie 10 %, Pumpspeicher 25 %).</li>
-<li>Grüner Wasserstoff: Minus heißt Elektrolyse, also Strom in Wasserstoff umwandeln. Plus heißt Strom aus Wasserstoff erzeugen.</li>
+<li>Grüner Wasserstoff: Minus heißt Elektrolyse (bis 70 GW), also Strom in Wasserstoff umwandeln. Plus heißt Strom aus Wasserstoff erzeugen (bis 60 GW; beim Hochfahren höchstens 20 GW mehr pro Schritt). Im Szenario „Sommer füllt Winter“ kommt der Wasserstoff in einen Speicher: Die Elektrolyse hat 70 %, das Kraftwerk 55 % Wirkungsgrad.</li>
+<li>Wetter mit Zufall: Sonne und Wind weichen etwas von der Prognose ab, mit jeder Wetternummer anders.</li>
+<li>Strompreis an der Tafel: Erzeugungskosten aller Kraftwerke im Zeitschritt samt CO₂-Preis, geteilt durch den Bedarf. Netzentgelte, Steuern und Regelenergie sind nicht enthalten.</li>
 <li>Sonne und Wind dürfen weniger einspeisen als möglich (abregeln), aber nie mehr.</li>
 <li>Kosten: Jede gelieferte Kilowattstunde kostet den Satz des Kraftwerks, dazu kommt der CO₂-Preis. Jede Abweichung vom Bedarf kostet teure Regelenergie (30 ct/kWh).</li>
 <li>Gruppenansicht: Mit dem Raumcode von der Tafel steuert jede Gruppe ihr Kraftwerk auf dem eigenen Gerät. Die Werte erscheinen sofort an der Tafel; mit „Fertig“ meldet die Gruppe, dass sie sich entschieden hat.</li>
+<li>Steckbrief: Jede Gruppe sieht auf ihrem Gerät die Eckdaten ihres Kraftwerks, also Leistung, Wirkungsgrad, Kosten, CO₂ und Energieumwandlung. An der Tafel öffnet ein Klick auf den Namen eines Kraftwerks denselben Steckbrief.</li>
+<li>Preis und CO₂ je Kraftwerk: Ist links unter dem Steuerfeld Platz, zeigt ein Balkendiagramm, was eine Kilowattstunde aus jedem Kraftwerk kostet (schraffiert: der Anteil des CO₂-Preises) und wie viel CO₂ es im aktuellen Zeitschritt ausstößt. Auf kleineren Bildschirmen zeigen dort drei Balken die Anteile der Kraftwerke an Strom, Kosten und CO₂.</li>
 </ul>
 <h3>Ampel</h3>
 <p id="hAmpel"></p>
@@ -303,8 +408,9 @@ const esc = v => String(v).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>'
 const nf = (v, d = 0) => Number(v).toLocaleString('de-DE', {minimumFractionDigits: d, maximumFractionDigits: d});
 const num = v => v < 0 ? '−' + nf(-v) : nf(v);
 const pm = v => v > 0 ? '+' + nf(v) : v < 0 ? '−' + nf(-v) : '±0';
-const hh = i => String(i * 2).padStart(2, '0');
-const slot = i => `${hh(i)}–${hh(i + 1)} Uhr`;
+const hh = i => String((i % 12) * 2).padStart(2, '0');
+const slot = i => { const h = (i % 12) * 2; return `${String(h).padStart(2, '0')}–${String(h + 2).padStart(2, '0')} Uhr`; };
+const dayOf = i => Math.floor(i / 12);
 const SW = {g: 'grün', y: 'gelb', r: 'rot'};
 const SV = {g: 'ok', y: 'warn', r: 'bad'};
 
@@ -320,11 +426,18 @@ const SCEN = {
     run: 2, tolG: 1, tolY: 3, live: false},
   flaute: {name: 'Profi: Dunkelflaute', short: 'Dunkelflaute', desc: 'Kalt, trüb und fast windstill: Sonne und Wind fallen beinahe aus. Reichen Speicher und Kraftwerke?',
     demand: [54,52,56,65,70,71,70,68,73,71,63,57], sun: [0,0,0,0,1,3,4,2,0,0,0,0], wind: [5,4,4,3,3,3,3,3,4,4,5,5],
-    run: 2, tolG: 1, tolY: 3, live: false}
+    run: 2, tolG: 1, tolY: 3, live: false},
+  saison: {name: 'Saisonspeicher: Sommer füllt Winter', short: 'Sommer → Winter', desc: 'Zwei Tage nacheinander: Am Sommertag stellt die Elektrolyse Wasserstoff her und füllt den Speicher. Am windarmen Wintertag muss der Vorrat reichen. Schafft ihr den Winter klimaneutral?',
+    days: ['Sommertag', 'Wintertag'], wide: true,
+    demand: [43,41,43,52,58,60,59,57,56,55,52,46, 52,50,54,63,68,69,67,66,70,68,61,55],
+    sun: [0,0,1,10,30,47,54,40,26,11,2,0, 0,0,0,0,3,10,12,6,0,0,0,0], sunF: [0,0,1,10,30,47,54,48,32,13,2,0, 0,0,0,0,3,10,12,6,0,0,0,0],
+    wind: [9,8,7,6,5,6,7,8,9,10,11,11, 10,10,9,8,8,7,7,7,6,6,7,8],
+    run: [3, 2], tolG: 1, tolY: 3, live: false, h2store: true}
 };
 const FACT = {pv: {'2025': 1, '2030': 215 / 117, '2045': 440 / 117}, wind: {'2025': 1, '2030': (115 + 1.7 * 30) / 85, '2045': (176 + 1.7 * 70) / 85}};
 const BAT = {'2025': {p: 10, cap: 28}, '2037': {p: 40, cap: 100}, '2045': {p: 90, cap: 200}};
 const PSW = {cap: 24, eta: .75}, BAT_ETA = .9;
+const H2S = {cap: 1000, eta: .7, out: 1 / .55}; // hydrogen store in GWh of hydrogen: electrolysis 70 %, power plant 55 %
 const PV_TXT = {'2025': '117', '2030': '215', '2045': '440'}, WIND_TXT = {'2025': '68 + 10', '2030': '115 + 30', '2045': '176 + 70'};
 const ORDER = ['kern','braun','geo','lauf','bio','stein','wind','pv','gas','h2','psw','bat','fus'];
 const OPTS = [
@@ -336,34 +449,36 @@ const OPTS = [
   {k: 'kohle', sec: 'kw', label: 'Kohle', items: [[true,'mit Kohle'], [false,'Kohleausstieg']]},
   {k: 'kern', sec: 'kw', label: 'Kernkraft (fiktiv)', items: [['aus','aus'], ['2022','4 GW wie 2022'], ['2010','20 GW wie 2010']]},
   {k: 'fusion', sec: 'kw', label: 'Fusion (Zukunft)', items: [['aus','aus'], ['an','an'], ['risiko','an, mit Ausfallrisiko']]},
+  {k: 'bio', sec: 'kw', label: 'Biomasse', items: [[true,'mit Biomasse'], [false,'ohne Biomasse']]},
   {k: 'geo', sec: 'kw', label: 'Geothermie', items: [['vision','2 GW (Ausbau-Vision)'], ['real','0,05 GW (heute, entfällt)']]},
   {k: 'co2', sec: 'kw', label: 'CO₂-Preis', items: [[0,'0 €/t'], [80,'80 €/t'], [200,'200 €/t']]},
   {k: 'live', sec: 'kw', label: 'Summe beim Einstellen', items: [[true,'sichtbar'], [false,'verdeckt']]}
 ];
 const PRESETS = [
-  {name: 'Stand heute', set: {pv: '2025', wind: '2025', bat: '2025', h2: 'aus', gas: true, kohle: true, kern: 'aus', fusion: 'aus'}},
-  {name: 'Ausbauziele 2030', set: {pv: '2030', wind: '2030', bat: '2037', h2: 'aus', gas: true, kohle: true, kern: 'aus', fusion: 'aus'}},
-  {name: 'Klimaneutral 2045', set: {pv: '2045', wind: '2045', bat: '2045', h2: 'gruen', gas: false, kohle: false, kern: 'aus', fusion: 'aus'}}
+  {name: 'Stand heute', set: {pv: '2025', wind: '2025', bat: '2025', h2: 'aus', gas: true, kohle: true, kern: 'aus', fusion: 'aus', bio: true}},
+  {name: 'Ausbauziele 2030', set: {pv: '2030', wind: '2030', bat: '2037', h2: 'aus', gas: true, kohle: true, kern: 'aus', fusion: 'aus', bio: true}},
+  {name: 'Klimaneutral 2045', set: {pv: '2045', wind: '2045', bat: '2045', h2: 'gruen', gas: false, kohle: false, kern: 'aus', fusion: 'aus', bio: true}}
 ];
-const CODE_F = [['scen', ['fruehling','sommer','winter','flaute']], ['pv', ['2025','2030','2045']], ['wind', ['2025','2030','2045']], ['bat', ['2025','2037','2045']], ['h2', ['aus','gruen','blau']], ['gas', [true,false]], ['kohle', [true,false]], ['kern', ['aus','2022','2010']], ['fusion', ['aus','an','risiko']], ['geo', ['vision','real']], ['co2', [0,80,200]]];
+const CODE_F = [['scen', ['fruehling','sommer','winter','flaute','saison']], ['pv', ['2025','2030','2045']], ['wind', ['2025','2030','2045']], ['bat', ['2025','2037','2045']], ['h2', ['aus','gruen','blau']], ['gas', [true,false]], ['kohle', [true,false]], ['kern', ['aus','2022','2010']], ['fusion', ['aus','an','risiko']], ['geo', ['vision','real']], ['co2', [0,80,200]], ['bio', [true,false]], ['rnd', Array.from({length: 100}, (_, i) => i)]];
+const CODE_LEN = 6, CODE_W = [1, 3, 5, 7, 9]; // odd weights: every single typo changes the check character
 const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 function encode(set) {
   let n = 0, m = 1, s = '', c = 0;
   for (const [k, vs] of CODE_F) { n += Math.max(0, vs.indexOf(set[k])) * m; m *= vs.length; }
-  for (let j = 0; j < 4; j++) { s += ABC[n % 32]; n = Math.floor(n / 32); }
-  for (let j = 0; j < 4; j++) c += (j + 1) * ABC.indexOf(s[j]);
+  for (let j = 0; j < CODE_LEN - 1; j++) { s += ABC[n % 32]; n = Math.floor(n / 32); }
+  for (let j = 0; j < CODE_LEN - 1; j++) c += CODE_W[j] * ABC.indexOf(s[j]);
   return s + ABC[c % 32];
 }
 function decode(code) {
   const s = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-  if (s.length !== 5) return null;
+  if (s.length !== CODE_LEN) return null;
   const d = [...s].map(ch => ABC.indexOf(ch));
   if (d.some(x => x < 0)) return null;
   let c = 0, n = 0;
-  for (let j = 0; j < 4; j++) c += (j + 1) * d[j];
-  if (c % 32 !== d[4]) return null;
-  for (let j = 3; j >= 0; j--) n = n * 32 + d[j];
+  for (let j = 0; j < CODE_LEN - 1; j++) c += CODE_W[j] * d[j];
+  if (c % 32 !== d[CODE_LEN - 1]) return null;
+  for (let j = CODE_LEN - 2; j >= 0; j--) n = n * 32 + d[j];
   const set = {live: false};
   for (const [k, vs] of CODE_F) { set[k] = vs[n % vs.length]; n = Math.floor(n / vs.length); }
   return n === 0 ? set : null;
@@ -374,29 +489,32 @@ function buildGroups(set) {
   const g = [
     {id: 'sonne', name: 'Sonne', sub: `Photovoltaik, ${PV_TXT[set.pv] || '117'} GW installiert`, dot: 'pv', controls: [{id: 'pv', name: 'Sonne', min: 0, max: 999, avail: 'sun', cost: 5, co2: 0, ren: true}]},
     {id: 'wind', name: 'Wind', sub: `an Land und auf See, ${WIND_TXT[set.wind] || '68 + 10'} GW`, dot: 'wind', controls: [{id: 'wind', name: 'Wind', min: 0, max: 999, avail: 'wind', cost: 6, co2: 0, ren: true}]},
-    {id: 'batt', name: 'Batteriespeicher', sub: `Plus = einspeisen, Minus = laden; ${b.cap} GWh`, dot: 'bat', controls: [{id: 'bat', name: 'Batterie', min: -b.p, max: b.p, store: 'bat', cost: 10, co2: 0}]},
+    {id: 'batt', name: 'Batteriespeicher', short: 'Batterie', sub: `Plus = einspeisen, Minus = laden; ${b.cap} GWh`, dot: 'bat', controls: [{id: 'bat', name: 'Batterie', min: -b.p, max: b.p, store: 'bat', cost: 10, co2: 0}]},
     {id: 'wasser', name: 'Wasserkraft', sub: 'Flusskraftwerke und Pumpspeicher', dot: 'lauf', controls: [
       {id: 'lauf', name: 'Laufwasser', fixed: true, cost: 5, co2: 0, ren: true},
       {id: 'psw', name: 'Pumpspeicher', min: -6, max: 6, store: 'psw', cost: 5, co2: 0}]},
     // with today's 0.05 GW (less than one unit) geothermal energy gets no group of its own
     set.geo === 'real' ? null : {id: 'geo', name: 'Geothermie', sub: 'Ausbau-Vision', dot: 'geo', controls: [{id: 'geo', name: 'Geothermie', min: 0, max: 2, ramp: 1, base: true, cost: 15, co2: 0, ren: true}]},
-    {id: 'bio', name: 'Biomasse', sub: 'Biogas und Holz', dot: 'bio', controls: [{id: 'bio', name: 'Biomasse', min: 2, max: 9, ramp: 2, cost: 20, co2: 0, ren: true}]}
-
+    set.bio === false ? null : {id: 'bio', name: 'Biomasse', sub: 'Biogas und Holz', dot: 'bio', controls: [{id: 'bio', name: 'Biomasse', min: 2, max: 9, ramp: 2, cost: 20, co2: 0, ren: true}]}
   ].filter(Boolean);
-  if (set.gas) g.push({id: 'gas', name: 'Gaskraftwerke', sub: 'Erdgas, schnell regelbar', dot: 'gas', controls: [{id: 'gas', name: 'Gas', min: 0, max: 30, ramp: 10, cost: 9, co2: 400}]});
+  if (set.gas) g.push({id: 'gas', name: 'Gaskraftwerke', short: 'Erdgas', sub: 'Erdgas, schnell regelbar', dot: 'gas', controls: [{id: 'gas', name: 'Gas', min: 0, max: 30, ramp: 10, cost: 9, co2: 400}]});
   if (set.h2 === 'gruen' || set.h2 === 'blau') {
     const gr = set.h2 === 'gruen';
-    g.push({id: 'h2', name: 'Wasserstoff', sub: gr ? 'grüner Wasserstoff; Minus = Elektrolyse' : 'blauer Wasserstoff aus Erdgas mit CO₂-Abscheidung', dot: 'h2', controls: [{id: 'h2', name: 'Wasserstoff', min: gr ? -40 : 0, max: 60, ramp: 20, cost: gr ? 40 : 22, co2: gr ? 0 : 185, ren: gr, elec: gr}]});
+    const tank = gr && SCEN[set.scen] && SCEN[set.scen].h2store;
+    g.push({id: 'h2', name: 'Wasserstoff', sub: gr ? (tank ? 'grüner Wasserstoff mit Speicher; Minus = Elektrolyse' : 'grüner Wasserstoff; Minus = Elektrolyse') : 'blauer Wasserstoff aus Erdgas mit CO₂-Abscheidung', dot: 'h2',
+      controls: [gr ? {id: 'h2', name: 'Wasserstoff', min: -70, max: 60, rampUp: 20, cost: 40, co2: 0, ren: true, elec: true, ...(tank ? {store: 'h2'} : {})}
+        : {id: 'h2', name: 'Wasserstoff', min: 0, max: 60, ramp: 20, cost: 22, co2: 185}]});
   }
-  if (set.kohle) g.push({id: 'kohle', name: 'Kohlekraftwerke', sub: 'zwei Kraftwerksarten', dot: 'braun', controls: [
+  if (set.kohle) g.push({id: 'kohle', name: 'Kohlekraftwerke', short: 'Kohle', sub: 'zwei Kraftwerksarten', dot: 'braun', controls: [
     {id: 'braun', name: 'Braunkohle', min: 5, max: 15, ramp: 2, base: true, cost: 5, co2: 1100},
     {id: 'stein', name: 'Steinkohle', min: 0, max: 12, ramp: 4, cost: 7, co2: 850}]});
-  if (set.kern === '2022' || set.kern === '2010') g.push({id: 'kern', name: 'Kernkraftwerke', sub: set.kern === '2010' ? 'fiktiv: Leistung wie 2010' : 'fiktiv: Leistung wie 2022', dot: 'kern', controls: [{id: 'kern', name: 'Kernkraft', min: 0, max: set.kern === '2010' ? 20 : 4, ramp: set.kern === '2010' ? 2 : 1, base: true, cost: 6, co2: 0}]});
-  if (set.fusion === 'an' || set.fusion === 'risiko') g.push({id: 'fusion', name: 'Fusionskraftwerk', sub: set.fusion === 'risiko' ? 'fiktiv, Zukunft; fällt manchmal aus' : 'fiktiv, Zukunft', dot: 'fus', controls: [{id: 'fus', name: 'Fusion', min: 0, max: 5, ramp: 1, base: true, cost: 30, co2: 0, trip: set.fusion === 'risiko' ? .15 : 0}]});
+  if (set.kern === '2022' || set.kern === '2010') g.push({id: 'kern', name: 'Kernkraftwerke', short: 'Kernkraft', sub: set.kern === '2010' ? 'fiktiv: Leistung wie 2010' : 'fiktiv: Leistung wie 2022', dot: 'kern', controls: [{id: 'kern', name: 'Kernkraft', min: 0, max: set.kern === '2010' ? 20 : 4, ramp: set.kern === '2010' ? 2 : 1, base: true, cost: 6, co2: 0}]});
+  if (set.fusion === 'an' || set.fusion === 'risiko') g.push({id: 'fusion', name: 'Fusionskraftwerk', short: 'Fusion', sub: set.fusion === 'risiko' ? 'fiktiv, Zukunft; fällt manchmal aus' : 'fiktiv, Zukunft', dot: 'fus', controls: [{id: 'fus', name: 'Fusion', min: 0, max: 5, ramp: 1, base: true, cost: 30, co2: 0, trip: set.fusion === 'risiko' ? .15 : 0}]});
   return g;
 }
 
-const DEF = {view: 'setup', set: {scen: 'fruehling', pv: '2025', wind: '2025', bat: '2025', h2: 'aus', gas: true, kohle: true, kern: '2022', fusion: 'aus', geo: 'vision', co2: 80, live: true}, step: 0, val: {}, fill: {bat: 14, psw: 12}, done: {}, res: false, hist: [], saved: false};
+const newSeed = old => { let r; do { r = 1 + Math.floor(Math.random() * 99); } while (r === old); return r; };
+const DEF = {view: 'setup', set: {scen: 'fruehling', pv: '2025', wind: '2025', bat: '2025', h2: 'aus', gas: true, kohle: true, kern: '2022', fusion: 'aus', geo: 'vision', bio: true, co2: 80, rnd: newSeed(0), live: true}, step: 0, val: {}, fill: {bat: 14, psw: 12, h2: 0}, done: {}, res: false, hist: [], saved: false};
 let st = JSON.parse(JSON.stringify(DEF));
 let ps = null, gv = null, joinCode = '';
 let live = null, lv = null; // live: teacher's connection to the room; lv: a group device in a room
@@ -405,6 +523,10 @@ try { runs = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(r
 try { const p = JSON.parse(localStorage.getItem(GKEY) || 'null'); if (p && p.set && SCEN[p.set.scen] && Array.isArray(p.hist)) ps = p; } catch (e) { ps = null; }
 
 const SC = S => SCEN[S.set.scen];
+const NS = S => SC(S).demand.length; // 12 steps, or 24 in the two-day scenario
+const RUN = (S, s = S.step) => { const r = SC(S).run; return Array.isArray(r) ? r[Math.min(r.length - 1, dayOf(s))] : r; };
+const dayName = (S, s) => SC(S).days ? SC(S).days[dayOf(s)] : '';
+const stepText = (S, s) => `${dayName(S, s) ? dayName(S, s) + ' · ' : ''}${s % 12 === 0 ? 'Startaufstellung · ' : ''}Schritt ${s % 12 + 1} von 12`;
 const groups = S => buildGroups(S.set);
 const ctrls = S => groups(S).flatMap(g => g.controls);
 const ctrl = (S, id) => ctrls(S).find(c => c.id === id);
@@ -416,31 +538,53 @@ const isLive = S => !!(lv && S && S === lv.st);
 const locked = S => S === st ? st.res : isLive(S) ? (S.view !== 'play' || S.res) : !!S.fin;
 function saveP() { try { localStorage.setItem(GKEY, JSON.stringify(ps)); } catch (e) {} }
 
+function prng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const WX = new Map();
+function weather(set, kind, n) { // factors for the real weather: a small shift per day plus a slowly drifting deviation from step to step
+  const key = `${set.rnd}|${set.scen}|${kind}`;
+  if (!WX.has(key)) {
+    const r = prng(set.rnd * 7919 + (kind === 'sun' ? 17 : 29) + Object.keys(SCEN).indexOf(set.scen) * 101), f = [];
+    let d = 0, e = 0;
+    for (let i = 0; i < n; i++) {
+      if (i % 12 === 0) d = kind === 'sun' ? -.12 + .2 * r() : -.1 + .2 * r();
+      e = .6 * e + .08 * (2 * r() - 1);
+      f.push(Math.max(kind === 'sun' ? .55 : .6, Math.min(kind === 'sun' ? 1.12 : 1.4, 1 + d + e)));
+    }
+    WX.set(key, f);
+  }
+  return WX.get(key);
+}
 function avail(S, kind, i, fc) {
   const sc = SC(S), arr = fc && sc[kind + 'F'] ? sc[kind + 'F'] : sc[kind];
   const key = kind === 'sun' ? 'pv' : 'wind', f = FACT[key][S.set[key]] || 1;
-  return Math.round(arr[i] * f);
+  const w = fc || !S.set.rnd ? 1 : weather(S.set, kind, arr.length)[i];
+  return Math.max(0, Math.round(arr[i] * f * w));
 }
-function storeCfg(S, key) { return key === 'bat' ? {cap: (BAT[S.set.bat] || BAT['2025']).cap, eta: BAT_ETA} : {cap: PSW.cap, eta: PSW.eta}; }
-function startFill(set) { return {bat: (BAT[set.bat] || BAT['2025']).cap / 2, psw: PSW.cap / 2}; }
+function storeCfg(S, key) { return key === 'bat' ? {cap: (BAT[S.set.bat] || BAT['2025']).cap, eta: BAT_ETA, out: 1} : key === 'h2' ? H2S : {cap: PSW.cap, eta: PSW.eta, out: 1}; }
+function startFill(set) { return {bat: (BAT[set.bat] || BAT['2025']).cap / 2, psw: PSW.cap / 2, h2: 0}; }
+function enterStep(S) { // a new day in the two-day scenario: months later, only the hydrogen store keeps its content
+  if (S.step > 0 && S.step % 12 === 0) { const f = startFill(S.set); S.fill = {...S.fill, bat: f.bat, psw: f.psw}; }
+}
 function range(c, S) {
-  const sc = SC(S), s = S.step;
-  if (c.fixed) return [sc.run, sc.run];
+  const s = S.step;
+  if (c.fixed) { const run = RUN(S, s); return [run, run]; }
   let lo = c.min, hi = c.max;
   if (c.avail) { lo = 0; hi = Math.min(hi, avail(S, c.avail, s, false)); }
-  const prev = s > 0 && S.hist[s - 1] ? S.hist[s - 1].val[c.id] : null;
+  const prev = s % 12 !== 0 && S.hist[s - 1] ? S.hist[s - 1].val[c.id] : null; // the first step of a day is a free start
   if (c.ramp != null && prev != null) { lo = Math.max(lo, prev - c.ramp); hi = Math.min(hi, prev + c.ramp); }
-  if (c.store) { const T = storeCfg(S, c.store), f = S.fill[c.store]; hi = Math.min(hi, Math.floor(f / 2 + 1e-6)); lo = Math.max(lo, -Math.floor((T.cap - f) / (2 * T.eta) + 1e-6)); }
+  if (c.rampUp != null && prev != null) hi = Math.min(hi, Math.max(prev, 0) + c.rampUp);
+  if (c.store) { const T = storeCfg(S, c.store), f = S.fill[c.store] || 0; hi = Math.min(hi, Math.floor(f / (2 * T.out) + 1e-6)); lo = Math.max(lo, -Math.floor((T.cap - f) / (2 * T.eta) + 1e-6)); }
   return [Math.min(lo, hi), hi];
 }
 function nextFill(S, vals) {
   const f = {...S.fill};
-  for (const c of ctrls(S)) if (c.store && vals[c.id] != null) { const v = vals[c.id], T = storeCfg(S, c.store); f[c.store] = Math.round((f[c.store] + (v > 0 ? -2 * v : -2 * v * T.eta)) * 1000) / 1000; }
+  for (const c of ctrls(S)) if (c.store && vals[c.id] != null) { const v = vals[c.id], T = storeCfg(S, c.store); f[c.store] = Math.round(((f[c.store] || 0) + (v > 0 ? -2 * v * T.out : -2 * v * T.eta)) * 1000) / 1000; }
   return f;
 }
-function supplyNow() { const run = SC(st).run; return ctrls(st).reduce((a, c) => a + (c.fixed ? run : st.val[c.id]), 0); }
+function supplyNow() { const run = RUN(st); return ctrls(st).reduce((a, c) => a + (c.fixed ? run : st.val[c.id]), 0); }
 function ruleText(c) {
   if (c.avail) return 'frei bis zum Angebot';
+  if (c.elec) return `Minus = Elektrolyse, Plus = Strom; hochfahren bis +${c.rampUp} GW pro Schritt`;
   if (c.store) return c.id === 'psw' ? 'Plus = einspeisen, Minus = pumpen' : 'Plus = einspeisen, Minus = laden';
   return `±${c.ramp} GW pro Schritt${c.base ? ', Grundlast' : ''}`;
 }
@@ -448,11 +592,75 @@ function setText(set) {
   const p = [`Solar ${PV_TXT[set.pv] || '117'} GW`, `Wind ${WIND_TXT[set.wind] || '68 + 10'} GW`, `Batterie ${(BAT[set.bat] || BAT['2025']).p} GW`];
   if (set.h2 === 'gruen' || set.h2 === 'blau') p.push(set.h2 === 'gruen' ? 'grüner Wasserstoff' : 'blauer Wasserstoff');
   p.push(set.gas ? 'mit Erdgas' : 'ohne Erdgas', set.kohle ? 'mit Kohle' : 'ohne Kohle');
+  if (set.bio === false) p.push('ohne Biomasse');
   if (set.kern === '2022' || set.kern === '2010') p.push(`Kernkraft ${set.kern === '2010' ? 20 : 4} GW`);
   if (set.fusion === 'an' || set.fusion === 'risiko') p.push(set.fusion === 'risiko' ? 'Fusion mit Ausfallrisiko' : 'Fusion');
   p.push(`CO₂ ${set.co2} €/t`);
+  if (set.rnd) p.push(`Zufallswetter Nr. ${set.rnd}`);
   return p.join(' · ');
 }
+// Key data for each plant ("Steckbrief"): energy conversion, efficiency and a short note.
+// Storage efficiencies are the game's rules; the others are rounded real values (UBA 2024, Fraunhofer ISE, VDE, BDEW, EnBW).
+const CONV_TH = 'chemische Energie → innere Energie (Dampf) → Bewegungsenergie (Turbine) → elektrische Energie';
+const ECK = {
+  pv: {conv: 'Strahlungsenergie → elektrische Energie, ganz ohne Turbine', eta: 'neue Solarmodule etwa 20 bis 25 %', es: '20–25 %', note: 'Nachts 0, mittags am meisten. Wer weniger einspeist als möglich, regelt ab.'},
+  wind: {conv: 'Bewegungsenergie der Luft → Rotationsenergie → elektrische Energie', eta: 'etwa 40 bis 50 % der Windleistung; mehr als 59 % lässt die Physik nicht zu', es: '40–50 %', note: 'Weht auch nachts. Die Prognose kann danebenliegen.'},
+  bat: {conv: 'elektrische → chemische → elektrische Energie', note: 'Bei Überschuss laden, zur Spitze einspeisen.'},
+  lauf: {conv: 'Bewegungsenergie des Flusswassers → Turbine → elektrische Energie', eta: 'bis etwa 90 %', es: 'bis 90 %'},
+  psw: {conv: 'elektrische Energie → Höhenenergie des Wassers im Oberbecken → elektrische Energie'},
+  geo: {conv: 'innere Energie des heißen Thermalwassers → Turbine → elektrische Energie', eta: 'klein, weil das Thermalwasser nur etwa 120 bis 165 °C heiß ist; oft heizt die Wärme zusätzlich Häuser', es: 'klein', note: 'In Bayern vor allem im Molassebecken südlich der Donau.'},
+  bio: {conv: 'chemische Energie (Biogas, Holz) → innere Energie → Bewegungsenergie → elektrische Energie', eta: 'Biogas-Motor etwa 40 %; die Abwärme heizt oft Häuser und Ställe', es: 'etwa 40 %', note: 'Gut steuerbar, aber Energiepflanzen brauchen viel Fläche.'},
+  gas: {conv: 'chemische Energie → innere Energie (heißes Gas, Dampf) → Bewegungsenergie → elektrische Energie', eta: 'im Mittel etwa 57 %; GuD-Kraftwerke nutzen die heißen Abgase ein zweites Mal', es: 'etwa 57 %', note: 'Schnell regelbar, aber teurer Brennstoff.'},
+  braun: {conv: CONV_TH, eta: 'im Mittel etwa 39 %; der Rest wird Abwärme', es: 'etwa 39 %', note: 'Kommt aus großen Tagebauen, etwa im Rheinland und in der Lausitz.'},
+  stein: {conv: CONV_TH, eta: 'im Mittel etwa 44 %; der Rest wird Abwärme', es: 'etwa 44 %', note: 'Wird importiert: Die letzte deutsche Steinkohlenzeche hat 2018 geschlossen.'},
+  kern: {conv: 'Kernenergie (Spaltung) → innere Energie (Dampf) → Bewegungsenergie → elektrische Energie', eta: 'etwa 33 %: zwei Drittel gehen als Abwärme in Fluss oder Kühlturm', es: 'etwa 33 %', note: 'In Deutschland seit April 2023 abgeschaltet; im Spiel fiktiv.'},
+  fus: {conv: 'Kernenergie (Verschmelzung) → innere Energie → Bewegungsenergie → elektrische Energie', eta: 'noch offen: Ein Fusionskraftwerk, das Strom ins Netz liefert, gibt es noch nicht', es: 'noch offen'},
+  h2g: {conv: 'elektrische Energie → chemische Energie (Wasserstoff) → innere Energie → elektrische Energie', note: 'Kein CO₂, aber die teuerste Kilowattstunde im Spiel.'},
+  h2b: {conv: 'chemische Energie (Erdgas → Wasserstoff) → innere Energie → Bewegungsenergie → elektrische Energie', eta: 'Kraftwerk etwa 55 %; schon beim Herstellen aus Erdgas geht Energie verloren', es: 'etwa 55 %', note: 'Das CO₂ aus der Herstellung wird größtenteils abgeschieden und gespeichert.'}
+};
+const eckOf = c => ECK[c.id === 'h2' ? (c.elec ? 'h2g' : 'h2b') : c.id] || {};
+const ctOf = (c, set) => c.cost + c.co2 * set.co2 / 1e4; // ct per kWh including the CO₂ price
+const ctTxt = v => nf(v, Math.abs(v - Math.round(v)) > .05 ? 1 : 0);
+function etaTxt(c) {
+  if (c.store === 'bat') return `${nf(BAT_ETA * 100)} %: Von 10 kWh Ladestrom kommen ${nf(BAT_ETA * 10)} kWh zurück. Echte Großbatterien schaffen über 85 %.`;
+  if (c.store === 'psw') return `${nf(PSW.eta * 100)} %: Von 4 kWh Pumpstrom kommen ${nf(PSW.eta * 4)} kWh zurück. Neue Anlagen schaffen bis 80 %.`;
+  if (c.elec) return `Elektrolyse ${nf(H2S.eta * 100)} %, Kraftwerk ${nf(100 / H2S.out)} %: Von 100 kWh Überschussstrom kommen nur etwa ${nf(H2S.eta * 100 / H2S.out)} kWh als Strom zurück.`;
+  return eckOf(c).eta || '';
+}
+function etaShort(c) { return c.store === 'bat' ? nf(BAT_ETA * 100) + ' %' : c.store === 'psw' ? nf(PSW.eta * 100) + ' %' : c.elec ? `${nf(H2S.eta * 100)} % und ${nf(100 / H2S.out)} %` : eckOf(c).es || ''; }
+function eckRows(c, S) {
+  const set = S.set, e = eckOf(c), out = [];
+  if (c.fixed) out.push(['Leistung', `immer ${RUN(S)} GW, lässt sich nicht steuern`]);
+  else if (c.avail) {
+    const top = Math.max(...Array.from({length: NS(S)}, (_, i) => avail(S, c.avail, i, true)));
+    out.push(['Leistung', `${c.avail === 'sun' ? PV_TXT[set.pv] || '117' : WIND_TXT[set.wind] || '68 + 10'} GW installiert; nutzbar ist, was das Wetter hergibt, in diesem Szenario bis etwa ${top} GW`]);
+  }
+  else if (c.elec) out.push(['Leistung', `Elektrolyse bis ${-c.min} GW (Minus), Kraftwerk bis ${c.max} GW (Plus)`]);
+  else if (c.store) out.push(['Leistung', `laden bis ${-c.min} GW (Minus), einspeisen bis ${c.max} GW (Plus)`]);
+  else out.push(['Leistung', `${c.min} bis ${c.max} GW${c.min > 0 ? `, Mindestlast ${c.min} GW` : ''}`]);
+  if (!c.fixed) out.push(['Änderung', c.ramp != null ? `höchstens ±${c.ramp} GW pro Zeitschritt${c.base ? ' (Grundlast)' : ''}` : c.rampUp != null ? `hochfahren höchstens +${c.rampUp} GW pro Zeitschritt, sonst frei` : c.avail ? 'frei, bis zum Angebot' : 'frei, solange der Speicher reicht']);
+  if (c.store) out.push(['Speicher', c.store === 'h2' ? `${nf(H2S.cap)} GWh Wasserstoff, startet leer; was im Sommer entsteht, bleibt für den Winter` : `${storeCfg(S, c.store).cap} GWh${c.store === 'psw' ? ' im Oberbecken' : ''}, startet halb voll`]);
+  const eta = etaTxt(c); if (eta) out.push(['Wirkungsgrad', eta]);
+  const ct = ctOf(c, set);
+  out.push(['Kosten', c.store ? `${c.cost} ct je eingespeiste kWh` : c.elec ? `${c.cost} ct je kWh Strom aus dem Wasserstoff-Kraftwerk; den Strom für die Elektrolyse rechnen die Kraftwerke ab, die ihn liefern` : c.co2 && set.co2 ? `${c.cost} ct/kWh, mit CO₂-Preis (${set.co2} €/t) zusammen ${ctTxt(ct)} ct/kWh` : `${c.cost} ct/kWh`]);
+  out.push(['CO₂', c.co2 ? `${nf(c.co2)} g/kWh, also ${nf(2 * c.co2)} t CO₂ je GW in einem Zeitschritt` : c.id === 'bio' ? 'zählt als 0: Die Pflanzen haben das CO₂ vorher aus der Luft aufgenommen' : 'kein CO₂ im Betrieb']);
+  if (e.conv) out.push(['Umwandlung', e.conv]);
+  const note = c.trip ? `Fällt mit ${nf(c.trip * 100)} % Wahrscheinlichkeit pro Zeitschritt aus.` : e.note;
+  if (note) out.push(['Gut zu wissen', note]);
+  return out;
+}
+function eckBodyHTML(g, S) {
+  const multi = g.controls.length > 1;
+  return g.controls.map(c => `${multi ? `<h3>${c.name}</h3>` : ''}<dl class="eckl">${eckRows(c, S).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`).join('');
+}
+const eckPref = {}; // a group's own choice to open or close its key data, kept while the page is open
+function eckHTML(g, S, open) {
+  const cs = g.controls, c = cs[0];
+  const short = cs.length > 1 ? cs.map(x => x.name).join(' und ') : [etaShort(c) && 'Wirkungsgrad ' + etaShort(c), `${ctTxt(ctOf(c, S.set))} ct/kWh${c.co2 && S.set.co2 ? ' mit CO₂-Preis' : ''}`, c.co2 ?`${nf(c.co2)} g CO₂/kWh` : 'kein CO₂'].filter(Boolean).join(' · ');
+  const isOpen = eckPref[g.id] != null ? eckPref[g.id] : open;
+  return `<details class="panel eck" id="eck" data-g="${g.id}"${isOpen ? ' open' : ''}><summary><b>Steckbrief</b><span>${esc(short)}</span></summary>${eckBodyHTML(g, S)}</details>`;
+}
+
 function fmtVal(c, v) {
   if (!(c.store || c.elec)) return `${nf(v)} GW`;
   const word = v < 0 ? (c.elec ? 'Elektrolyse' : c.id === 'psw' ? 'pumpen' : 'laden') : v > 0 ? 'einspeisen' : 'Pause';
@@ -470,27 +678,31 @@ function clearHash() { try { if (location.hash) history.replaceState(null, '', l
 function readHash() {
   const lm = LIVE && location.hash.match(/^#raum-([A-Za-z0-9]{4})$/);
   if (lm && ROOM_RE.test(lm[1].toUpperCase())) { const room = lm[1].toUpperCase(); if (lv && lv.room === room) gv = 'live'; else startLive(room); return true; }
-  const m = location.hash.match(/^#gruppe(?:-([A-Za-z0-9]{5}))?$/);
+  const m = location.hash.match(/^#gruppe(?:-([A-Za-z0-9]{6}))?$/);
   if (!m) return false;
   const code = (m[1] || '').toUpperCase();
   if (code && ps && ps.code === code) gv = 'pult'; else { gv = 'join'; joinCode = code; }
   return true;
 }
 
+function trackHTML(S, s, hist, cls) { // the time steps of the current day in the strip
+  const d = s >= 0 ? dayOf(s) : dayOf(Math.max(0, hist.length - 1)), name = dayName(S, d * 12);
+  return (name ? `<li class="day">${name}</li>` : '') + Array.from({length: 12}, (_, k) => { const i = d * 12 + k; return `<li class="${cls(i)}${i === s ? ' cur' : ''}" title="${slot(i)}">${hh(i)}</li>`; }).join('');
+}
 function renderStrip() {
   const tr = $('#track'), codeB = $('#codeBtn'), endB = $('#endBtn');
   if (gv === 'live') {
     const g = liveGroup(), S = lv && lv.st, play = !!(g && S.view === 'play');
     $('#stripScen').textContent = g ? `Gruppe ${g.name} · Raum ${lv.room}` : `Gruppenansicht · Raum ${lv ? lv.room : ''}`;
     codeB.hidden = true; endB.hidden = true; tr.hidden = !play;
-    if (play) tr.innerHTML = SC(S).demand.map((_, i) => { const r = S.hist[i]; return `<li class="${r ? r.status : ''}${i === S.step ? ' cur' : ''}">${hh(i)}</li>`; }).join('');
+    if (play) tr.innerHTML = trackHTML(S, S.step, S.hist, i => S.hist[i] ? S.hist[i].status : '');
     return;
   }
   if (gv) {
     const g = gv === 'pult' ? pgroup() : null;
     $('#stripScen').textContent = g ? `Gruppe ${g.name} · ${SC(ps).short}` : 'Gruppenansicht';
     codeB.hidden = true; endB.hidden = true; tr.hidden = !g;
-    if (g) tr.innerHTML = Array.from({length: 12}, (_, i) => `<li class="${i < ps.hist.length ? 'd' : ''}${!ps.fin && i === ps.step ? ' cur' : ''}">${hh(i)}</li>`).join('');
+    if (g) tr.innerHTML = trackHTML(ps, ps.fin ? -1 : ps.step, ps.hist, i => i < ps.hist.length ? 'd' : '');
     return;
   }
   const play = st.view !== 'setup', sc = SC(st);
@@ -498,7 +710,8 @@ function renderStrip() {
   codeB.hidden = false; codeB.textContent = LIVE ? liveBtnText() : 'Code ' + encode(st.set);
   tr.hidden = !play; endB.hidden = !play;
   endB.textContent = st.view === 'eval' ? 'Neues Spiel' : 'Spiel beenden';
-  if (play) tr.innerHTML = sc.demand.map((_, i) => { const r = st.hist[i]; const cur = st.view === 'play' && i === st.step; return `<li class="${r ? r.status : ''}${cur ? ' cur' : ''}" title="${slot(i)}${r ? ': ' + SW[r.status] : ''}">${hh(i)}</li>`; }).join('');
+  if (play) tr.innerHTML = trackHTML(st, st.view === 'play' ? st.step : -1, st.hist, i => st.hist[i] ? st.hist[i].status : '');
+  const sh = $('.strip'); if (sh) document.documentElement.style.setProperty('--sh', sh.offsetHeight + 'px');
 }
 
 function render() {
@@ -511,7 +724,7 @@ function render() {
   if (gv === 'join') app.innerHTML = joinHTML();
   else if (gv === 'pult') { app.innerHTML = pultHTML(); if (!ps.fin) { fig($('#pFig'), el => drawDay(el, ps, ps.step, false)); updateControls(ps); } }
   else if (st.view === 'setup') { app.innerHTML = setupHTML(); fig($('#dayFig'), el => drawDay(el, st, -1, false)); }
-  else if (st.view === 'play') { app.innerHTML = playHTML(); fig($('#dayFig'), el => drawDay(el, st, st.step, true)); updateControls(st); }
+  else if (st.view === 'play') { app.innerHTML = playHTML(); fig($('#dayFig'), el => drawDay(el, st, st.step, true)); updateControls(st); fig($('#lcol'), drawMerit); }
   else { app.innerHTML = evalHTML(); fig($('#mixFig'), drawMix); }
   if (!gv) { tafelChanged(); liveBits(); }
 }
@@ -522,16 +735,19 @@ function legendDay(fc) {
 
 function setupHTML() {
   const sc = SC(st), gs = groups(st), code = encode(st.set);
-  const scens = Object.entries(SCEN).map(([k, s]) => `<button type="button" class="scen" data-act="scen" data-v="${k}" aria-pressed="${k === st.set.scen}"><b>${s.name}</b><span>${s.desc}</span></button>`).join('');
+  const scens = Object.entries(SCEN).map(([k, s]) => `<button type="button" class="scen${s.wide ? ' wide' : ''}" data-act="scen" data-v="${k}" aria-pressed="${k === st.set.scen}"><b>${s.name}</b><span>${s.desc}</span></button>`).join('');
+  const wx = `<div class="opt"><span id="olwx">Sonne und Wind</span><div class="seg" role="radiogroup" aria-labelledby="olwx"><button type="button" role="radio" aria-checked="${!st.set.rnd}" data-act="rnd" data-v="0">genau wie im Szenario</button><button type="button" role="radio" aria-checked="${!!st.set.rnd}" data-act="rnd" data-v="1">mit Zufall${st.set.rnd ? ` (Wetter Nr. ${st.set.rnd})` : ''}</button>${st.set.rnd ? '<button type="button" class="reroll" data-act="reroll">neu würfeln</button>' : ''}</div></div>`;
+  const lockH2 = !!sc.h2store;
   const presets = PRESETS.map((p, i) => `<button type="button" class="preset" data-act="preset" data-i="${i}" aria-pressed="${Object.entries(p.set).every(([k, v]) => st.set[k] === v)}">${p.name}</button>`).join('');
-  const rows = sec => OPTS.map((o, oi) => o.sec !== sec ? '' : `<div class="opt"><span id="ol${oi}">${o.label}</span><div class="seg" role="radiogroup" aria-labelledby="ol${oi}">${o.items.map(([v, l], i) => `<button type="button" role="radio" aria-checked="${st.set[o.k] === v}" data-act="opt" data-o="${oi}" data-i="${i}">${l}</button>`).join('')}</div></div>`).join('');
+  const rows = sec => OPTS.map((o, oi) => o.sec !== sec ? '' : `<div class="opt"><span id="ol${oi}">${o.label}</span><div class="seg" role="radiogroup" aria-labelledby="ol${oi}">${o.items.map(([v, l], i) => `<button type="button" role="radio" aria-checked="${st.set[o.k] === v}" data-act="opt" data-o="${oi}" data-i="${i}"${lockH2 && o.k === 'h2' && v !== 'gruen' ? ' disabled title="In diesem Szenario immer grüner Wasserstoff mit Speicher"' : ''}>${l}</button>`).join('')}</div></div>`).join('');
   const resid = Math.max(...sc.demand.map((d, i) => d - avail(st, 'sun', i, true) - avail(st, 'wind', i, true)));
-  const disp = ctrls(st).reduce((a, c) => a + (c.avail ? 0 : c.fixed ? sc.run : Math.max(0, c.max)), 0);
+  const disp = ctrls(st).reduce((a, c) => a + (c.avail ? 0 : c.fixed ? RUN(st, 0) : Math.max(0, c.max)), 0);
   const su = sc.demand.map((_, i) => avail(st, 'sun', i, true)), wi = sc.demand.map((_, i) => avail(st, 'wind', i, true));
   return `<div class="wrap setup"><section class="top">
     <div class="panel">
       <h1>Versorge Deutschland mit Strom</h1>
       <h2>Szenario</h2><div class="scens">${scens}</div>
+      <div class="opts wx">${wx}</div>
       <h2>Strommix und Ausbau</h2>
       <div class="presets"><span>Schnellwahl:</span>${presets}</div>
       <div class="opts">${rows('mix')}</div>
@@ -545,46 +761,122 @@ function setupHTML() {
       <div class="chead"><h2>Vorschau: ${esc(sc.short)}</h2>${legendDay(true)}</div>
       <div class="fig" id="dayFig"></div>
       <dl class="mini"><div><dt>Spitzenbedarf</dt><dd>${Math.max(...sc.demand)} GW</dd></div><div><dt>Sonne bis</dt><dd>${Math.max(...su)} GW</dd></div><div><dt>Wind</dt><dd>${Math.min(...wi)} bis ${Math.max(...wi)} GW</dd></div><div><dt>höchste Residuallast</dt><dd>${resid} GW</dd></div><div><dt>steuerbar inkl. Speicher</dt><dd class="${disp < resid ? 'warnTxt' : ''}">${disp} GW</dd></div></dl>
+      ${sc.h2store ? '<p class="note info">24 Zeitschritte: erst der Sommertag, dann der Wintertag. Der Wasserstoffspeicher startet leer; was die Elektrolyse im Sommer herstellt, steht im Winter zur Verfügung. Batterien und Pumpspeicher starten an beiden Tagen halb voll.</p>' : ''}
       ${disp < resid ? `<p class="note">In der Spitze fehlen bis zu ${resid - disp} GW, selbst wenn alle Kraftwerke und Speicher voll liefern. Dieser Tag ist mit diesen Einstellungen nicht ganz zu schaffen.</p>` : ''}
     </div></div>
   </section></div>`;
 }
 
 function playHTML() {
-  const r = st.res ? st.hist[st.step] : null;
-  return `<div class="wrap"><section class="top">
-    <div class="panel" id="lage">${lageHTML(st, true)}</div>
-    <div class="panel chartbox"><div class="chead"><h2>Tagesverlauf: Bedarf und Angebot von Sonne und Wind</h2>${legendDay(st.step < 11)}</div><div class="fig" id="dayFig"></div></div>
-  </section>
-  <section class="cards" id="cards" aria-label="Kraftwerke">${groups(st).map(g => cardHTML(g, st, true)).join('')}</section>
-  <div class="dock${r ? ' s-' + r.status : ''}" id="dock" role="status">${r ? resultHTML(r) : ''}</div></div>`;
+  const s = st.step, r = st.res ? st.hist[s] : null;
+  return `<div class="playv">
+    <section class="ptop">
+      <div class="lcol" id="lcol">
+        <div class="panel lst${r ? ' s-' + r.status : ''}" id="dock" role="status">${dockHTML()}</div>
+        <div class="panel mpanel" id="mpanel" hidden><div class="mfig" id="mFig"></div></div>
+      </div>
+      <div class="panel chartbox">${legendDay(s % 12 < 11)}<div class="fig" id="dayFig"></div></div>
+    </section>
+    <section class="cards" id="cards" aria-label="Kraftwerke">${groups(st).map(g => cardHTML(g, st, true)).join('')}</section>
+  </div>`;
 }
+function dockHTML() { // control panel of the board: balance, CO₂ and price of this step, then evaluate or result
+  const s = st.step, r = st.res ? st.hist[s] : null;
+  const head = `<div class="lhead"><h2 class="time">${slot(s)}</h2><p class="when">${stepText(st, s)}</p></div>`;
+  const facts = head + `<dl class="lfacts"><div><dt>Bedarf</dt><dd id="fDem">${SC(st).demand[s]}<small> GW</small></dd></div><div><dt>eingespeist</dt><dd id="fSup"></dd></div><div><dt>Abweichung</dt><dd id="fDev"></dd></div>
+    <div title="CO₂ in diesem Zeitschritt"><dt>CO₂</dt><dd id="fCo2"></dd></div><div title="Erzeugungskosten inkl. CO₂-Preis je kWh Bedarf"><dt>Strompreis</dt><dd id="fCt"></dd></div></dl>`;
+  if (!r) return `${facts}<div class="lrow"><button type="button" class="go" id="goBtn" data-act="resolve">Zeitschritt auswerten</button><p class="bopen" id="bopen"></p></div>${notesHTML(st)}`;
+  return `${facts}<div class="resl">${resultInfoHTML(r, true)}</div><p class="why">${resultWhy(r)}</p>
+    <div class="lrow"><button type="button" class="go" data-act="next">${nextLabel(st)}</button><button type="button" class="ghost" data-act="undo">Korrigieren</button></div>`;
+}
+function nextLabel(S) { const s = S.step; return s >= NS(S) - 1 ? 'Zur Auswertung' : (s + 1) % 12 === 0 ? 'Weiter zum ' + dayName(S, s + 1) : 'Weiter zu ' + slot(s + 1); }
+function stepCosts(S, vals, s) { // generation costs incl. CO₂ price in one step; the price is per kWh of demand
+  let cost = 0, co2 = 0;
+  for (const c of ctrls(S)) { const v = c.fixed ? RUN(S, s) : vals[c.id] || 0; if (v > 0) { cost += v * KWH * c.cost / 100; co2 += v * 2 * c.co2; } }
+  const dem = SC(S).demand[s];
+  return {cost, co2, ct: dem ? (cost + co2 * S.set.co2) / (dem * KWH) * 100 : 0};
+}
+const MNAME = {pv: 'Sonne', wind: 'Wind', bat: 'Batterie', lauf: 'Wasserkraft', geo: 'Geothermie', bio: 'Biomasse', gas: 'Erdgas', braun: 'Braunkohle', stein: 'Steinkohle', kern: 'Kernkraft', fus: 'Fusion'};
+function meritRows(S, vals) { // one row per plant, cheapest kWh first; run-of-river and pumped storage share one row
+  const run = RUN(S), rows = [];
+  ctrls(S).forEach((c, i) => {
+    if (c.id === 'psw') return;
+    const v = c.id === 'lauf' ? run + Math.max(0, vals.psw || 0) : vals[c.id] || 0;
+    rows.push({c, i, name: c.id === 'h2' ? (c.elec ? 'H₂ grün' : 'H₂ blau') : MNAME[c.id] || c.name, v, ct: ctOf(c, S.set), cp: c.co2 * S.set.co2 / 1e4, t: v > 0 ? 2 * v * c.co2 : 0, tmax: 2 * Math.max(0, c.max || 0) * c.co2});
+  });
+  return rows.sort((a, b) => a.ct - b.ct || a.i - b.i);
+}
+function drawMerit() { // price per kWh and CO₂ of each plant in the free space under the control panel; hidden when it does not fit
+  const col = $('#lcol'), dock = $('#dock'), pan = $('#mpanel'), box = $('#mFig');
+  if (!col || !dock || !pan || !box) return;
+  const r = st.res ? st.hist[st.step] : null, rows = meritRows(st, r ? r.out : st.val), n = rows.length;
+  const room = col.clientHeight - dock.offsetHeight - 10 - 2 - 14, head = 26; // gap, border and padding of the panel
+  const rh = Math.min(34, Math.floor((room - head) / n));
+  if (rh < 17) { if (room >= 96) { pan.hidden = false; drawShares(box, rows, room); } else pan.hidden = true; return; }
+  pan.hidden = false;
+  const fs = Math.max(12, Math.min(17, Math.round(rh * .56))), foot = room - head - rh * n >= 22;
+  const pmax = Math.max(...rows.map(x => x.ct)), tmax = Math.max(1, ...rows.map(x => x.tmax)), cpOn = rows.some(x => x.cp > 0);
+  box.style.cssText = `--rh:${rh}px;--mf:${fs}px;--nw:${Math.round(fs * 7.6)}px`;
+  box.innerHTML = `<div class="mh"><span></span><span>Preis je kWh${cpOn ? '<i class="mcp"></i>davon CO₂-Preis' : ''}</span><span>CO₂ jetzt</span></div>`
+    + rows.map(x => {
+      const b = (x.ct - x.cp) / pmax * 100, p = x.cp / pmax * 100;
+      return `<div class="mr${x.v > 0 ? '' : ' off'}" style="--c:var(--c-${x.c.id})"><span class="mn"><i></i>${x.name}</span>`
+        + `<span class="mb"><span class="mt"><b style="width:${b}%"></b>${p ? `<b class="cp" style="width:${p}%"></b>` : ''}</span><em>${ctTxt(x.ct)} ct</em></span>`
+        + `<span class="mb"><span class="mt">${x.t ? `<b style="width:${x.t / tmax * 100}%"></b>` : ''}</span><em${x.t ? '' : ' class="z"'}>${nf(x.t)} t</em></span></div>`;
+    }).join('')
+    + (foot ? '<p class="mfoot">Sortiert nach Preis je kWh. Blass: liefert gerade keinen Strom.</p>' : '');
+}
+const MSHORT = {pv: 'Sonne', wind: 'Wind', bat: 'Batt.', lauf: 'Wasser', geo: 'Geo', bio: 'Bio', gas: 'Gas', h2: 'H₂', braun: 'Braunk.', stein: 'Steink.', kern: 'Kern', fus: 'Fusion'};
+function drawShares(box, rows, room) { // smaller screens: three stacked bars show each plant's share of power, costs and CO₂ in this step
+  const rh = Math.min(34, Math.floor((room - 24) / 3)), fs = Math.max(12, Math.min(16, Math.round(rh * .5)));
+  box.style.cssText = `--rh:${rh}px;--mf:${fs}px`;
+  const tw = Math.max(60, box.clientWidth - 28 - 5.2 * fs - 6.4 * fs - 20); // width of a bar track in px
+  const parts = rows.filter(x => x.v > 0).map(x => ({x, gw: x.v, eur: x.v * KWH * x.ct / 100, t: x.t}));
+  const bar = (key, total, unit) => {
+    const segs = total > 0 ? parts.filter(q => q[key] > 0).map(q => {
+      const w = q[key] / total * 100, px = w * tw / 100, full = q.x.name, short = MSHORT[q.x.c.id] || full;
+      const cw = fs * .86 * .58, lab = px >= full.length * cw + 9 ? full : px >= short.length * cw + 9 ? short : '';
+      return `<b style="width:${w}%;--c:var(--c-${q.x.c.id})" title="${esc(full)}: ${nf(w)} %">${lab}</b>`; }).join('') : '';
+    return `<div class="sr"><span class="sl">${key === 'gw' ? 'Strom' : key === 'eur' ? 'Kosten' : 'CO₂'}</span><span class="sb">${segs}</span><em>${unit}</em></div>`;
+  };
+  const sum = k => parts.reduce((a, q) => a + q[k], 0), gw = sum('gw'), eur = sum('eur'), t = sum('t');
+  box.innerHTML = `<p class="sh">Anteile der Kraftwerke in diesem Zeitschritt</p>`
+    + bar('gw', gw, `${nf(gw)} GW`) + bar('eur', eur, `${nf(eur / 1e6, 1)} Mio. €`) + bar('t', t, `${nf(t)} t`);
+}
+function notesFor(S) {
+  const s = S.step, out = [], h2 = ctrl(S, 'h2');
+  if (s === 0) out.push(['info', 'Startaufstellung: Werte frei wählen, danach gelten die Grenzen.']);
+  else if (s % 12 === 0) out.push(['info', `${dayName(S, s)}, Monate später: Batterien und Pumpspeicher sind wieder halb voll${h2 && h2.store ? `, im Wasserstoffspeicher sind ${nf(S.fill.h2 || 0)} GWh aus dem Sommer` : ''}. Startwerte frei wählen.`]);
+  for (const [kind, word] of [['wind', 'Wind'], ['sun', 'Sonne']]) {
+    const a = avail(S, kind, s, false), f = avail(S, kind, s, true), d = a - f;
+    if (Math.abs(d) >= Math.max(2, Math.round(.1 * f))) out.push(['', `${word}: ${Math.abs(d)} GW ${d < 0 ? 'weniger' : 'mehr'} als vorhergesagt${kind === 'sun' && d < 0 ? ' (Wolken)' : ''}.`]);
+  }
+  return out;
+}
+const notesHTML = S => { const n = notesFor(S); return n.length ? `<div class="cnotes">${n.map(([k, t]) => `<p class="note ${k}">${t}</p>`).join('')}</div>` : ''; };
 
-function lageHTML(S, head) {
+function lageHTML(S) { // situation on a group device: demand, residual load, forecast
   const sc = SC(S), s = S.step, dem = sc.demand[s], su = avail(S, 'sun', s, false), wi = avail(S, 'wind', s, false), rest = dem - su - wi;
-  const wF = avail(S, 'wind', s, true), sF = avail(S, 'sun', s, true), notes = [];
-  if (s === 0) notes.push(['info', 'Startaufstellung: Jedes Kraftwerk wählt seinen Startwert frei. Ab dem nächsten Schritt gelten die Änderungsgrenzen, also Grundlast klug wählen.']);
-  if (wF !== wi) notes.push(['', `Achtung: Der Wind liefert ${Math.abs(wF - wi)} GW ${wi < wF ? 'weniger' : 'mehr'} als vorhergesagt.`]);
-  if (sF !== su) notes.push(['', `Achtung, Wolken: Die Sonne liefert ${Math.abs(sF - su)} GW ${su < sF ? 'weniger' : 'mehr'} als vorhergesagt.`]);
-  const nx = [s + 1, s + 2].filter(i => i < 12);
+  const nx = [s + 1, s + 2].filter(i => i < NS(S) && dayOf(i) === dayOf(s));
   const prog = nx.length ? `<div class="prog scroll"><table><thead><tr><th>Prognose</th><th class="n">Bedarf</th><th class="n">Sonne</th><th class="n">Wind</th></tr></thead><tbody>${nx.map(i => `<tr><td>${slot(i)}</td><td class="n">${sc.demand[i]}</td><td class="n">${avail(S, 'sun', i, true)}</td><td class="n">${avail(S, 'wind', i, true)}</td></tr>`).join('')}</tbody></table></div>` : '';
-  return `${head ? `<p class="when">${s === 0 ? 'Startaufstellung · ' : ''}Schritt ${s + 1} von 12</p><h2 class="time">${slot(s)}</h2>` : ''}
-    <dl class="facts">
+  return `<dl class="facts">
       <div class="big"><dt>Bedarf</dt><dd>${dem} GW</dd></div>
       <div><dt>Residuallast</dt><dd>${num(rest)} GW</dd></div>
       <div><dt>Sonne möglich</dt><dd>${su} GW</dd></div>
       <div><dt>Wind möglich</dt><dd>${wi} GW</dd></div>
     </dl>
     <p class="expl">Residuallast = Bedarf − Sonne − Wind: So viel müssen Speicher und übrige Kraftwerke liefern.${rest < 0 ? ' Negativ heißt: Sonne und Wind könnten mehr liefern, als gebraucht wird.' : ''}</p>
-    ${notes.map(([k, t]) => `<p class="note ${k}">${t}</p>`).join('')}
+    ${notesFor(S).map(([k, t]) => `<p class="note ${k}">${t}</p>`).join('')}
     ${prog}`;
 }
 
-function resultHTML(r) {
-  return `${resultInfoHTML(r)}
-    <div class="dbtn"><button type="button" class="go" data-act="next">${st.step < 11 ? 'Weiter zu ' + slot(st.step + 1) : 'Zur Auswertung'}</button><button type="button" class="ghost" data-act="undo">Korrigieren</button></div>`;
+function resultWhy(r) {
+  const ad = Math.abs(r.d);
+  return r.status === 'g' ? (r.d === 0 ? 'Angebot und Bedarf passen genau.' : `Die kleine Abweichung von ${ad} GW gleicht die Regelenergie aus.`)
+    : r.d < 0 ? (r.status === 'y' ? `Es fehlen ${ad} GW. Teure Reservekraftwerke springen ein.` : `Es fehlen ${ad} GW. Die Frequenz fällt so stark, dass Teile des Landes vom Netz getrennt werden.`)
+    : (r.status === 'y' ? `${ad} GW zu viel. Die Reserve wird heruntergefahren.` : `${ad} GW zu viel. Die Frequenz steigt, Anlagen trennen sich automatisch vom Netz.`);
 }
-function resultInfoHTML(r) {
+function resultInfoHTML(r, short) {
   const ad = Math.abs(r.d);
   const head = r.status === 'g' ? 'Geschafft: Netz stabil' : r.status === 'y' ? 'Knapp geschafft: Regelenergie springt ein' : r.d < 0 ? 'Nicht geschafft: Lastabwurf' : 'Nicht geschafft: Überfrequenz';
   const why = r.status === 'g' ? (r.d === 0 ? 'Angebot und Bedarf passen genau.' : `Die kleine Abweichung von ${ad} GW gleicht die Regelenergie aus.`)
@@ -592,14 +884,15 @@ function resultInfoHTML(r) {
     : (r.status === 'y' ? `${ad} GW zu viel. Die Reserve wird heruntergefahren.` : `${ad} GW zu viel. Die Frequenz steigt, Anlagen trennen sich automatisch vom Netz.`);
   const f = Math.max(47.5, Math.min(52.5, 50 + .06 * r.d));
   return `<span class="lamp" aria-hidden="true"></span>
-    <div class="dinfo"><h2>${head}</h2><p>${why}</p><p><span class="hz">${nf(f, 2)} Hz</span> <span class="mut">· eingespeist ${num(r.supply)} GW · Bedarf ${r.dem} GW · Abweichung ${pm(r.d)} GW</span></p>${r.ev.map(e => `<p class="evl">${esc(e)}</p>`).join('')}</div>`;
+    <div class="dinfo"><h2>${head}</h2>${short ? '' : `<p>${why}</p>`}<p><span class="hz">${nf(f, 2)} Hz</span>${short ? '' : ` <span class="mut">· eingespeist ${num(r.supply)} GW · Bedarf ${r.dem} GW · Abweichung ${pm(r.d)} GW</span>`}</p>${r.ev.map(e => `<p class="evl">${esc(e)}</p>`).join('')}</div>`;
 }
 
 function cardHTML(g, S, teacher) {
+  if (teacher) return boardCardHTML(g, S);
   const cs = g.controls, multi = cs.length > 1;
   let body = '';
   for (const c of cs) {
-    if (c.fixed) { body += `<p class="fixed"><b>${c.name}: ${SC(S).run} GW</b>, fließt immer</p>`; continue; }
+    if (c.fixed) { body += `<p class="fixed"><b>${c.name}: ${RUN(S)} GW</b>, fließt immer</p>`; continue; }
     body += `${multi ? `<p class="cname">${c.name} <span>${ruleText(c)}</span></p>` : ''}
       <div class="ctl${multi ? ' small' : ''}" data-c="${c.id}">
         <button type="button" class="pm" data-d="-1" aria-label="${c.name}: 1 GW weniger">−</button>
@@ -613,6 +906,16 @@ function cardHTML(g, S, teacher) {
   return `<article class="card${teacher ? '' : ' big'}" data-g="${g.id}" style="--c:var(--c-${g.dot})"><header><h3>${g.name}</h3>${teacher && LIVE ? `<span class="devs" data-dev="${g.id}"></span>` : ''}${teacher ? `<button type="button" class="done" data-act="done" data-g="${g.id}" aria-pressed="false">fertig</button>` : ''}</header><p class="sub">${g.sub}${rule}</p>${body}</article>`;
 }
 
+function boardCardHTML(g, S) {
+  const cs = g.controls, duo = cs.filter(c => !c.fixed).length > 1;
+  const part = c => c.fixed ? `<p class="fixed"><b>${c.name} ${RUN(S)} GW</b> fest</p>` : `<div class="cc">${duo ? `<p class="cname">${c.name}</p>` : ''}
+      <div class="ctl" data-c="${c.id}"><button type="button" class="pm" data-d="-1" aria-label="${c.name}: 1 GW weniger">−</button><label class="val"><input type="number" inputmode="numeric" step="1" data-c="${c.id}" id="in-${c.id}" aria-label="${c.name} in GW"><span>GW</span></label><button type="button" class="pm" data-d="1" aria-label="${c.name}: 1 GW mehr">+</button></div>
+      ${c.avail ? `<div class="rngrow"><p class="rng" id="rng-${c.id}"></p><button type="button" class="max" data-act="max" data-c="${c.id}">alles</button></div>` : `<p class="rng" id="rng-${c.id}"></p>`}
+      ${c.store ? `<div class="stl"><div class="bar" aria-hidden="true"><i id="bar-${c.id}" style="background:var(--c-${c.id})"></i></div><p class="rng" id="st-${c.id}"></p></div>` : ''}</div>`;
+  const body = cs.map(part).join('');
+  return `<article class="card t${duo ? ' duo' : ''}" data-g="${g.id}" style="--c:var(--c-${g.dot})" title="${esc(g.name + ': ' + g.sub)}"><header><h3><button type="button" class="nm" data-act="info" data-g="${g.id}" title="Steckbrief von ${esc(g.name)} zeigen">${g.short || g.name}</button></h3>${LIVE ? `<span class="devs" data-dev="${g.id}"></span>` : ''}<button type="button" class="done" data-act="done" data-g="${g.id}" aria-pressed="false">fertig</button></header>${duo ? `<div class="ccs">${body}</div>` : body}</article>`;
+}
+
 function updateControls(S) {
   const res = locked(S);
   for (const c of ctrls(S)) {
@@ -623,14 +926,17 @@ function updateControls(S) {
     if (document.activeElement !== inp) inp.value = v;
     box.querySelector('[data-d="-1"]').disabled = res || v <= lo;
     box.querySelector('[data-d="1"]').disabled = res || v >= hi;
-    const mx = box.parentElement.querySelector(`.max[data-c="${c.id}"]`); if (mx) mx.disabled = res || v >= hi;
-    const rg = $('#rng-' + c.id);
-    if (rg) rg.textContent = c.avail ? `möglich: ${hi} GW${v < hi ? ` · abgeregelt: ${hi - v} GW` : ''}` : c.store ? `laden bis ${-lo} GW · einspeisen bis ${hi} GW` : c.elec ? `erlaubt: ${num(lo)} bis ${num(hi)} GW (Minus = Elektrolyse)` : `erlaubt: ${lo} bis ${hi} GW`;
+    const mx = box.parentElement.querySelector(`.max[data-c="${c.id}"]`), rg = $('#rng-' + c.id), t = rg && rg.closest('.card.t');
+    if (mx) { mx.disabled = res || v >= hi; if (t) { mx.hidden = res || v >= hi; mx.textContent = 'alles'; } }
+    if (rg && t) rg.textContent = c.avail ? (v < hi ? `abgeregelt ${hi - v} GW` : `möglich ${hi} GW`) : c.store || c.elec ? `${num(lo)} bis ${hi > 0 ? '+' + nf(hi) : num(hi)} GW` : `erlaubt ${lo} bis ${hi} GW`;
+    else if (rg) rg.textContent = c.avail ? `möglich: ${hi} GW${v < hi ? ` · abgeregelt: ${hi - v} GW` : ''}` : c.elec ? `Elektrolyse bis ${-lo} GW · Strom bis ${hi} GW` : c.store ? `laden bis ${-lo} GW · einspeisen bis ${hi} GW` : `erlaubt: ${lo} bis ${hi} GW`;
     if (c.store) {
-      const T = storeCfg(S, c.store), f = S.fill[c.store], f2 = v > 0 ? f - 2 * v : f - 2 * v * T.eta;
-      const bar = $('#bar-' + c.id); if (bar) bar.style.width = (100 * f / T.cap) + '%';
+      const T = storeCfg(S, c.store), f = S.fill[c.store] || 0, f2 = v > 0 ? f - 2 * v * T.out : f - 2 * v * T.eta;
+      const bar = $('#bar-' + c.id); if (bar) bar.style.width = Math.min(100, 100 * f / T.cap) + '%';
       const t = $('#st-' + c.id);
-      if (t) t.textContent = res ? `Füllstand jetzt ${nf(f, 1)} von ${T.cap} GWh` : `Füllstand ${nf(f, 1)} von ${T.cap} GWh${v ? ` → danach ${nf(f2, 1)} GWh (${v > 0 ? 'liefert' : 'lädt'})` : ''}`;
+      if (t) t.textContent = c.store === 'h2' ? `Speicher ${nf(f)} GWh Wasserstoff${!res && v ? ` → ${nf(f2)}` : ''}`
+        : t.closest('.card.t') ? `${nf(f)}${!res && v ? ` → ${nf(f2)}` : ''} von ${T.cap} GWh`
+        : res ? `Füllstand jetzt ${nf(f, 1)} von ${T.cap} GWh` : `Füllstand ${nf(f, 1)} von ${T.cap} GWh${v ? ` → danach ${nf(f2, 1)} GWh (${v > 0 ? 'liefert' : 'lädt'})` : ''}`;
     }
   }
   if (S === st) {
@@ -647,15 +953,19 @@ function updateControls(S) {
 }
 
 function updBil() {
-  const el = $('#dock'); if (!el || st.res) return;
-  const sc = SC(st), dem = sc.demand[st.step], sup = supplyNow(), d = sup - dem, ad = Math.abs(d);
-  const k = ad <= sc.tolG ? 'g' : ad <= sc.tolY ? 'y' : 'r';
+  const el = $('#dock'); if (!el) return;
+  const s = st.step, sc = SC(st), dem = sc.demand[s], r = st.res ? st.hist[s] : null;
+  const sup = r ? r.supply : supplyNow(), d = sup - dem, ad = Math.abs(d), k = r ? r.status : ad <= sc.tolG ? 'g' : ad <= sc.tolY ? 'y' : 'r';
+  const hide = !r && !st.set.live, c = stepCosts(st, r ? r.out : st.val, s);
+  const put = (id, v, unit, cls) => { const e = $('#' + id); if (e) { e.innerHTML = esc(v) + (unit ? `<small> ${unit}</small>` : ''); if (cls != null) e.className = cls; } };
+  put('fSup', hide ? 'verdeckt' : num(sup), hide ? '' : 'GW');
+  put('fDev', hide ? '?' : pm(d), hide ? '' : 'GW', hide ? '' : 't-' + k);
+  put('fCo2', nf(c.co2), 't');
+  put('fCt', nf(c.ct, 1), 'ct/kWh');
+  drawMerit();
+  if (r) return;
   const open = groups(st).filter(g => !st.done[g.id]).map(g => g.name);
-  const info = (st.set.live ? `<p class="bsum">Eingespeist <b>${num(sup)} GW</b> · Bedarf <b>${dem} GW</b> · Abweichung <b class="t-${k}">${pm(d)} GW</b></p>` : `<p class="bsum">Bedarf <b>${dem} GW</b> · eingespeiste Summe <b>verdeckt</b> bis zur Auswertung</p>`)
-    + `<p class="bopen">${open.length ? 'Noch nicht fertig: ' + esc(open.join(', ')) : 'Alle Gruppen sind fertig.'}</p>`;
-  const box = el.querySelector('.dinfo');
-  if (box) box.innerHTML = info;
-  else el.innerHTML = `<div class="dinfo">${info}</div><div class="dbtn"><button type="button" class="go" id="goBtn" data-act="resolve">Zeitschritt auswerten</button></div>`;
+  const bo = $('#bopen'); if (bo) bo.textContent = open.length ? 'Noch nicht fertig: ' + open.join(', ') : 'Alle Gruppen sind fertig.';
   const go = $('#goBtn'); if (go) go.classList.toggle('ready', !open.length);
 }
 
@@ -669,7 +979,7 @@ function setVal(S, id, v) {
 function resolve() {
   const S = st, sc = SC(S), s = S.step, cs = ctrls(S), out = {}, ev = [];
   for (const c of cs) {
-    let v = c.fixed ? sc.run : S.val[c.id];
+    let v = c.fixed ? RUN(S, s) : S.val[c.id];
     if (c.trip && v > 0 && Math.random() < c.trip) { v = 0; ev.push('Störfall: Das Plasma im Fusionsreaktor ist instabil geworden. Das Fusionskraftwerk liefert in diesem Zeitschritt nichts.'); }
     out[c.id] = v;
   }
@@ -685,8 +995,9 @@ function resolve() {
 }
 function undo() { const r = st.hist.pop(); if (!r) return; st.fill = {...r.fillBefore}; st.val = {...r.val}; st.res = false; render(); }
 function next() {
-  if (st.step >= 11) { st.view = 'eval'; saveRun(); render(); scrollTo(0, 0); return; }
+  if (st.step >= NS(st) - 1) { st.view = 'eval'; saveRun(); render(); scrollTo(0, 0); return; }
   st.step++; st.res = false; st.done = {};
+  enterStep(st);
   for (const c of ctrls(st)) if (!c.fixed) st.val[c.id] = clamp(st.val[c.id], range(c, st));
   render();
 }
@@ -707,8 +1018,8 @@ function pultNext() {
   const g = pgroup(); if (!g || ps.fin) return;
   ps.hist.push({val: {...ps.val}, fillBefore: {...ps.fill}});
   ps.fill = nextFill(ps, ps.val);
-  if (ps.step >= 11) ps.fin = true;
-  else { ps.step++; for (const c of g.controls) if (!c.fixed) ps.val[c.id] = clamp(ps.val[c.id], range(c, ps)); }
+  if (ps.step >= NS(ps) - 1) ps.fin = true;
+  else { ps.step++; enterStep(ps); for (const c of g.controls) if (!c.fixed) ps.val[c.id] = clamp(ps.val[c.id], range(c, ps)); }
   saveP(); render(); scrollTo(0, 0);
 }
 function pultBack() {
@@ -723,14 +1034,14 @@ function joinHTML() {
     <h1>Gruppenansicht: ein Kraftwerk steuern</h1>
     <p class="lead">${LIVE ? 'Gebt den Raumcode von der Tafel ein und wählt euer Kraftwerk. Was ihr hier einstellt, erscheint sofort an der Tafel.' : 'Gebt den Code von der Tafel ein und wählt euer Kraftwerk. Diese Ansicht ist nicht mit der Tafel verbunden: Ihr stellt euren Wert hier ein und sagt ihn der Lehrkraft an.'}</p>
     <label class="lbl" for="codeIn">${LIVE ? 'Raumcode' : 'Code'} von der Tafel</label>
-    <input id="codeIn" class="codein" value="${esc(joinCode)}" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${LIVE ? 'K7QD' : 'ABC23'}">
+    <input id="codeIn" class="codein" value="${esc(joinCode)}" maxlength="${CODE_LEN}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${LIVE ? 'K7QD' : 'ABC234'}">
     <div id="joinBody">${joinBodyHTML(decode(joinCode))}</div>
     <div class="btns"><button type="button" class="ghost" data-act="toTeacher">Zur Tafelansicht</button></div>
   </section></div>`;
 }
 function joinBodyHTML(set) {
   if (LIVE && ROOM_RE.test(joinCode)) return `<p class="okline">Raum ${joinCode}</p><div class="btns"><button type="button" class="go" data-act="ljoin">Mit der Tafel verbinden</button></div>`;
-  const len = LIVE ? 4 : 5, word = LIVE ? 'Der Raumcode hat vier Zeichen' : 'Der Code hat fünf Zeichen';
+  const len = LIVE ? 4 : CODE_LEN, word = LIVE ? 'Der Raumcode hat vier Zeichen' : 'Der Code hat sechs Zeichen';
   if (!joinCode) return `<p class="mut">${word} und steht an der Tafel neben dem QR-Code.</p>`;
   if (!set) return `<p class="note">${joinCode.length < len ? word + '.' : 'Dieser Code passt nicht. Bitte noch einmal von der Tafel abschreiben.'}</p>`;
   const resume = ps && ps.code === joinCode && !ps.fin ? ps.gid : '';
@@ -741,27 +1052,28 @@ function pultHTML() {
   const g = pgroup(), sc = SC(ps), s = ps.step;
   if (ps.fin) return pultEndHTML(g);
   return `<div class="wrap pult">
-    <header class="phead"><p class="when">${s === 0 ? 'Startaufstellung · ' : ''}Schritt ${s + 1} von 12 · ${esc(sc.short)}</p><h1 class="time">${slot(s)}</h1></header>
+    <header class="phead"><p class="when">${stepText(ps, s)} · ${esc(sc.short)}</p><h1 class="time">${slot(s)}</h1></header>
     <div class="pmain">
       ${cardHTML(g, ps, false)}
       <section class="panel say">
         <p class="mut">Das sagt ihr der Lehrkraft an:</p>
         <p class="sayval" id="sayVal"></p>
-        <div class="btns"><button type="button" class="go" data-act="gnext">${s < 11 ? 'Angesagt: weiter zu ' + slot(s + 1) : 'Angesagt: Tag beenden'}</button>${s > 0 ? '<button type="button" class="ghost" data-act="gback">Einen Schritt zurück</button>' : ''}</div>
+        <div class="btns"><button type="button" class="go" data-act="gnext">${s < NS(ps) - 1 ? ((s + 1) % 12 === 0 ? 'Angesagt: weiter zum ' + dayName(ps, s + 1) : 'Angesagt: weiter zu ' + slot(s + 1)) : 'Angesagt: Spiel beenden'}</button>${s > 0 ? '<button type="button" class="ghost" data-act="gback">Einen Schritt zurück</button>' : ''}</div>
         <p class="mut small">Nicht mit der Tafel verbunden. Wurde euer Wert an der Tafel geändert, geht einen Schritt zurück und stellt ihn hier genauso ein.</p>
       </section>
+      ${eckHTML(g, ps, s % 12 === 0)}
     </div>
-    <aside class="panel plage"><h2 class="small mut">Lage</h2>${lageHTML(ps, false)}<div class="fig" id="pFig"></div></aside>
+    <aside class="panel plage"><h2 class="small mut">Lage</h2>${lageHTML(ps)}<div class="fig" id="pFig"></div></aside>
     <div class="pfoot btns"><button type="button" class="ghost" data-act="gleave">Anderes Kraftwerk oder anderer Code</button></div>
   </div>`;
 }
 function pultEndHTML(g) {
   const sc = SC(ps), set = ps.set; let e = 0, neg = 0, k = 0, co2 = 0, curt = 0;
-  ps.hist.forEach((h, i) => { for (const c of g.controls) { const v = c.fixed ? sc.run : h.val[c.id];
+  ps.hist.forEach((h, i) => { for (const c of g.controls) { const v = c.fixed ? RUN(ps, i) : h.val[c.id];
     if (v > 0) { e += v * 2; k += v * KWH * c.cost / 100 + v * 2 * c.co2 * set.co2; co2 += v * 2 * c.co2; } else if (v < 0) neg += -v * 2;
     if (c.avail) curt += (avail({set}, c.avail, i, false) - v) * 2; } });
   return `<div class="wrap pult">
-    <header class="phead"><p class="when">${esc(sc.short)} · Gruppe ${g.name}</p><h1 class="time">Der Tag ist geschafft</h1></header>
+    <header class="phead"><p class="when">${esc(sc.short)} · Gruppe ${g.name}</p><h1 class="time">${NS(ps) > 12 ? 'Beide Tage sind geschafft' : 'Der Tag ist geschafft'}</h1></header>
     <section class="panel pfoot"><p>Die Gesamtauswertung mit Ampel, Kosten und CO₂ zeigt die Lehrkraft an der Tafel. Euer Beitrag über den ganzen Tag:</p>
       <div class="kpis">${kpi(nf(e), 'GWh', 'Strom eingespeist')}${neg ? kpi(nf(neg), 'GWh', g.id === 'h2' ? 'für Elektrolyse genutzt' : 'eingespeichert') : ''}${kpi(nf(k / 1e6, 1), 'Mio €', 'Kosten inkl. CO₂')}${kpi(nf(co2), 't', 'CO₂')}${curt ? kpi(nf(curt), 'GWh', 'abgeregelt') : ''}</div>
       <div class="btns"><button type="button" class="ghost" data-act="gback">Letzten Schritt ändern</button><button type="button" class="ghost" data-act="grestart">Von vorn beginnen</button><button type="button" class="ghost" data-act="gleave">Anderes Kraftwerk oder anderer Code</button></div>
@@ -777,7 +1089,7 @@ function summary() {
     t.curt += r.curt * 2; t.uns += r.unserved * 2; t.del += (r.dem - r.unserved) * 2;
     for (const c of cs) {
       const v = r.out[c.id] || 0, b = t.by[c.id];
-      if (v > 0) { b.e += v * 2; b.k += v * KWH * c.cost / 100 + v * 2 * c.co2 * st.set.co2; b.co2 += v * 2 * c.co2; if (!c.store) t.gen += v * 2; if (c.ren) t.ee += v * 2; }
+      if (v > 0) { b.e += v * 2; b.k += v * KWH * c.cost / 100 + v * 2 * c.co2 * st.set.co2; b.co2 += v * 2 * c.co2; if (!c.store || c.elec) t.gen += v * 2; if (c.ren) t.ee += v * 2; }
       else if (v < 0) b.neg += -v * 2;
     }
   }
@@ -790,7 +1102,7 @@ function summary() {
 function saveRun() {
   if (st.saved) return;
   const t = summary();
-  runs.push({n: (runs.length ? runs[runs.length - 1].n : 0) + 1, scen: SC(st).short, set: setText(st.set), ok: t.ok, total: t.total, ct: t.ct, co2: t.co2, gpk: t.gpk, ee: t.eeShare});
+  runs.push({n: (runs.length ? runs[runs.length - 1].n : 0) + 1, scen: SC(st).short, set: setText(st.set), ok: t.ok, steps: st.hist.length, total: t.total, ct: t.ct, co2: t.co2, gpk: t.gpk, ee: t.eeShare});
   runs = runs.slice(-20); st.saved = true;
   try { localStorage.setItem(KEY, JSON.stringify(runs)); } catch (e) {}
 }
@@ -804,23 +1116,25 @@ function evalHTML() {
   const rows = used.slice().sort((a, b) => t.by[b].e - t.by[a].e).map(id => { const b = t.by[id], c = named[id];
     return `<tr><td><span class="sw" style="background:var(--c-${id})"></span>${c.name}</td><td class="n">${nf(b.e)}${b.neg ? ` <span class="mut">(${id === 'h2' ? 'Elektrolyse' : 'geladen'} ${nf(b.neg)})</span>` : ''}</td><td class="n">${nf(totE ? 100 * b.e / totE : 0)} %</td><td class="n">${nf(b.k / 1e6, 1)}</td><td class="n">${nf(b.co2)}</td></tr>`; }).join('');
   const h2 = t.by.h2, h2txt = h2 && (h2.e || h2.neg) ? `<p class="mut small">${h2.neg ? `Die Elektrolyse hat ${nf(h2.neg)} GWh Strom in rund ${nf(h2.neg * .7)} GWh Wasserstoff umgewandelt (Wirkungsgrad etwa 70 %). ` : ''}${h2.e ? `Die Wasserstoff-Kraftwerke haben aus rund ${nf(h2.e / .55)} GWh Wasserstoff ${nf(h2.e)} GWh Strom gemacht (Wirkungsgrad etwa 55 %).` : ''}</p>` : '';
-  const runRows = runs.slice().reverse().map(r => `<tr><td class="n">${esc(r.n)}</td><td>${esc(r.scen)}<br><span class="mut">${esc(r.set)}</span></td><td class="n">${esc(r.ok)}/12</td><td class="n">${nf(r.total / 1e6, 1)}</td><td class="n">${nf(r.ct, 1)}</td><td class="n">${nf(r.co2 / 1000, 1)}</td><td class="n">${nf(r.ee * 100)} %</td></tr>`).join('');
+  const N = st.hist.length, two = N > 12, sea = seasonHTML();
+  const runRows = runs.slice().reverse().map(r => `<tr><td class="n">${esc(r.n)}</td><td>${esc(r.scen)}<br><span class="mut">${esc(r.set)}</span></td><td class="n">${esc(r.ok)}/${esc(r.steps || 12)}</td><td class="n">${nf(r.total / 1e6, 1)}</td><td class="n">${nf(r.ct, 1)}</td><td class="n">${nf(r.co2 / 1000, 1)}</td><td class="n">${nf(r.ee * 100)} %</td></tr>`).join('');
   return `<div class="wrap">
-    <section class="evhead"><h1>${esc(sc.short)}: ${t.ok} von 12 Zeitschritten geschafft</h1><p>${setText(st.set)} · Ampel grün bis ±${sc.tolG} GW, gelb bis ±${sc.tolY} GW</p></section>
+    <section class="evhead"><h1>${esc(sc.short)}: ${t.ok} von ${N} Zeitschritten geschafft</h1><p>${setText(st.set)} · Ampel grün bis ±${sc.tolG} GW, gelb bis ±${sc.tolY} GW</p></section>
+    ${sea}
     <section class="kpis">
-      ${kpi(`${t.ok}/12`, '', `geschafft: ${t.g} grün · ${t.y} gelb · ${t.r} rot`)}
+      ${kpi(`${t.ok}/${N}`, '', `geschafft: ${t.g} grün · ${t.y} gelb · ${t.r} rot`)}
       ${kpi(nf(t.total / 1e6, 1), 'Mio €', `Kosten, im Schnitt ${nf(t.ct, 1)} ct/kWh`)}
       ${kpi(nf(t.co2), 't', `CO₂, das sind ${nf(t.gpk)} g pro kWh`)}
       ${kpi(nf(t.eeShare * 100), '%', 'der Erzeugung erneuerbar')}
       ${kpi(nf(t.curt), 'GWh', 'Sonne und Wind abgeregelt')}
       ${t.uns ? kpi(nf(t.uns), 'GWh', 'nicht geliefert (Lastabwurf)') : ''}
-      ${kpi(nf(fe.bat, 1), 'GWh', `in der Batterie am Abend (Start ${nf(fb.bat, 0)})`)}
-      ${kpi(nf(fe.psw, 1), 'GWh', `im Pumpspeicher am Abend (Start ${nf(fb.psw, 0)})`)}
+      ${kpi(nf(fe.bat, 1), 'GWh', `in der Batterie am ${two ? 'letzten ' : ''}Abend (Start ${nf(fb.bat, 0)})`)}
+      ${kpi(nf(fe.psw, 1), 'GWh', `im Pumpspeicher am ${two ? 'letzten ' : ''}Abend (Start ${nf(fb.psw, 0)})`)}
     </section>
     <section class="panel chartbox">
-      <div class="chead"><h2>Strommix über den Tag (Leistung in GW)</h2><div class="legend">${used.map(id => `<span><i style="background:var(--c-${id})"></i>${named[id].name}</span>`).join('')}<span><i class="ln"></i>Bedarf</span><span>unter null: Speicher laden${named.h2 && named.h2.elec ? ', Elektrolyse' : ''}</span></div></div>
+      <div class="chead"><h2>Strommix über ${two ? 'beide Tage' : 'den Tag'} (Leistung in GW)</h2><div class="legend">${used.map(id => `<span><i style="background:var(--c-${id})"></i>${named[id].name}</span>`).join('')}<span><i class="ln"></i>Bedarf</span><span>unter null: Speicher laden${named.h2 && named.h2.elec ? ', Elektrolyse' : ''}</span></div></div>
       <div class="fig tall" id="mixFig"></div>
-      <div class="stepstrip">${st.hist.map((r, i) => `<div class="${r.status}" title="${slot(i)}: ${SW[r.status]}">${hh(i)}<br>${pm(r.d)}</div>`).join('')}</div>
+      <div class="stepstrip">${st.hist.map((r, i) => `<div class="${r.status}" title="${dayName(st, i) ? dayName(st, i) + ', ' : ''}${slot(i)}: ${SW[r.status]}">${hh(i)}<br>${pm(r.d)}</div>`).join('')}</div>
     </section>
     <section class="two">
       <div class="panel"><h2>Was jedes Kraftwerk beigetragen hat</h2><div class="scroll"><table><thead><tr><th>Kraftwerk</th><th class="n">Energie (GWh)</th><th class="n">Anteil</th><th class="n">Kosten inkl. CO₂ (Mio €)</th><th class="n">CO₂ (t)</th></tr></thead><tbody>${rows}
@@ -834,44 +1148,62 @@ function evalHTML() {
   </div>`;
 }
 
+function seasonHTML() { // the two-day scenario: did the hydrogen from summer carry the winter without CO₂?
+  if (!SC(st).h2store || st.hist.length <= 12) return '';
+  const h2 = ctrl(st, 'h2'); if (!h2 || !h2.store) return '';
+  const day = d => st.hist.slice(d * 12, d * 12 + 12), made = st.hist.reduce((a, r) => a + Math.max(0, -(r.out.h2 || 0)) * 2 * H2S.eta, 0);
+  const used = d => day(d).reduce((a, r) => a + Math.max(0, r.out.h2 || 0) * 2 * H2S.out, 0);
+  const afterSummer = st.hist[11].fillAfter.h2 || 0, end = st.hist[st.hist.length - 1].fillAfter.h2 || 0;
+  const co2W = day(1).reduce((a, r) => a + r.co2, 0), redW = day(1).filter(r => r.status === 'r').length, ok = co2W < .5 && !redW;
+  const why = ok ? 'Der Winter lief ohne CO₂, und das Netz blieb stabil.' : [co2W >= .5 ? `${nf(co2W)} t CO₂ am Wintertag` : '', redW ? `${redW} Zeitschritt${redW > 1 ? 'e' : ''} rot` : ''].filter(Boolean).join(', ') + '.';
+  return `<section class="panel season s-${ok ? 'g' : 'r'}"><h2>${ok ? 'Klimaneutral durch den Winter: geschafft' : 'Klimaneutral durch den Winter: nicht geschafft'}</h2><p>${why}</p>
+    <div class="kpis">${kpi(nf(made), 'GWh', 'Wasserstoff im Sommer hergestellt')}${kpi(nf(afterSummer), 'GWh', 'im Speicher nach dem Sommertag')}${kpi(nf(used(1)), 'GWh', 'Wasserstoff im Winter verbraucht')}${kpi(nf(end), 'GWh', 'Rest im Speicher')}</div></section>`;
+}
 function tsv() {
   const cs = ctrls(st), t = summary();
   const head = ['Zeit', 'Bedarf (GW)', 'Eingespeist (GW)', 'Abweichung (GW)', 'Ampel', ...cs.map(c => c.name + ' (GW)')];
-  const lines = st.hist.map((r, i) => [slot(i), r.dem, r.supply, r.d, SW[r.status], ...cs.map(c => r.out[c.id] || 0)].join('\t'));
-  return [head.join('\t'), ...lines, '', `Geschafft\t${t.ok} von 12`, `Kosten gesamt (Mio €)\t${nf(t.total / 1e6, 1)}`, `Durchschnitt (ct/kWh)\t${nf(t.ct, 1)}`, `CO₂ (t)\t${Math.round(t.co2)}`, `CO₂ (g/kWh)\t${Math.round(t.gpk)}`, `Erneuerbar (%)\t${Math.round(t.eeShare * 100)}`, `Einstellungen\t${setText(st.set)}`].join('\n');
+  const lines = st.hist.map((r, i) => [(dayName(st, i) ? dayName(st, i) + ' ' : '') + slot(i), r.dem, r.supply, r.d, SW[r.status], ...cs.map(c => r.out[c.id] || 0)].join('\t'));
+  return [head.join('\t'), ...lines, '', `Geschafft\t${t.ok} von ${st.hist.length}`, `Kosten gesamt (Mio €)\t${nf(t.total / 1e6, 1)}`, `Durchschnitt (ct/kWh)\t${nf(t.ct, 1)}`, `CO₂ (t)\t${Math.round(t.co2)}`, `CO₂ (g/kWh)\t${Math.round(t.gpk)}`, `Erneuerbar (%)\t${Math.round(t.eeShare * 100)}`, `Einstellungen\t${setText(st.set)}`].join('\n');
 }
 
+function xAxis(S, W, H, T, ph, X, n) { // hour labels, and for two days a divider with the names of the days
+  const per = n > 12 ? (W < 900 ? 12 : 6) : (W < 560 ? 4 : 2);
+  let o = '';
+  for (let k = 0; k <= n; k++) { const h = k === n ? 24 : (k % 12) * 2; if (h % per === 0) o += `<text x="${X(k)}" y="${H - 7}" text-anchor="${k === 0 ? 'start' : k === n ? 'end' : 'middle'}">${h}</text>`; }
+  if (n > 12 && SC(S).days) o += `<line x1="${X(12)}" x2="${X(12)}" y1="${T - 22}" y2="${T + ph}" stroke="var(--mut)" stroke-dasharray="5 4"/>` + SC(S).days.map((d, k) => `<text class="lab" x="${X(12 * k) + 8}" y="${T - 8}">${d}</text>`).join('');
+  return o;
+}
 function drawDay(el, S, s, dots) {
   const sc = SC(S), W = el.clientWidth, H = el.clientHeight;
   if (!W || !H) return;
-  const L = 44, R = 12, T = 28, B = 28, n = 12, pw = W - L - R, ph = H - T - B, sw = pw / n;
-  const sunA = i => avail(S, 'sun', i, i > s), windA = i => avail(S, 'wind', i, i > s);
-  const peak = Math.max(...sc.demand.map((d, i) => Math.max(d, sunA(i) + windA(i))));
+  const whole = s < 0, i0 = whole ? 0 : dayOf(s) * 12, n = whole ? NS(S) : 12, ls = s - i0; // the window of steps on show
+  const L = 44, R = 12, T = 28, B = 28, pw = W - L - R, ph = H - T - B, sw = pw / n;
+  const sunA = i => avail(S, 'sun', i0 + i, i0 + i > s), windA = i => avail(S, 'wind', i0 + i, i0 + i > s), dem = i => sc.demand[i0 + i];
+  const peak = Math.max(...Array.from({length: n}, (_, i) => Math.max(dem(i), sunA(i) + windA(i))));
   const yMax = Math.ceil((peak + 4) / 10) * 10, X = i => L + i * sw, Y = v => T + ph - v / yMax * ph;
   const gs = niceStep(yMax, ph), bw = Math.min(sw * .64, 56);
   let o = '';
-  if (s >= 0) o += `<rect x="${X(s) + 1}" y="${T - 26}" width="${sw - 2}" height="${ph + 26}" rx="6" fill="var(--zone)"/>`;
+  if (!whole) o += `<rect x="${X(ls) + 1}" y="${T - 26}" width="${sw - 2}" height="${ph + 26}" rx="6" fill="var(--zone)"/>`;
   for (let v = 0; v <= yMax; v += gs) o += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
   for (let i = 0; i < n; i++) {
-    const w = windA(i), u = sunA(i), fut = i > s, bx = X(i) + (sw - bw) / 2, a = fut ? ` fill-opacity="${s < 0 ? .55 : .35}" stroke-dasharray="4 3"` : '';
+    const w = windA(i), u = sunA(i), fut = i0 + i > s, bx = X(i) + (sw - bw) / 2, a = fut ? ` fill-opacity="${whole ? .55 : .35}" stroke-dasharray="4 3"` : '';
     if (w) o += `<rect x="${bx}" y="${Y(w)}" width="${bw}" height="${Y(0) - Y(w)}" fill="var(--c-wind)" stroke="var(--c-wind)"${a}><title>${slot(i)}: Wind ${fut ? 'Prognose ' : ''}${w} GW</title></rect>`;
     if (u) o += `<rect x="${bx}" y="${Y(w + u)}" width="${bw}" height="${Y(w) - Y(w + u)}" fill="var(--c-pv)" stroke="var(--c-pv)"${a}><title>${slot(i)}: Sonne ${fut ? 'Prognose ' : ''}${u} GW</title></rect>`;
-    const r = dots ? S.hist[i] : null;
+    const r = dots ? S.hist[i0 + i] : null;
     if (r && r.status) o += `<circle cx="${X(i) + sw / 2}" cy="${T - 13}" r="7" fill="var(--${SV[r.status]})"><title>${slot(i)}: ${SW[r.status]}, Abweichung ${pm(r.d)} GW</title></circle>`;
   }
-  let p = `M${L} ${Y(sc.demand[0])}`;
-  for (let i = 0; i < n; i++) { p += ` H${X(i + 1)}`; if (i < n - 1) p += ` V${Y(sc.demand[i + 1])}`; }
+  let p = `M${L} ${Y(dem(0))}`;
+  for (let i = 0; i < n; i++) { p += ` H${X(i + 1)}`; if (i < n - 1) p += ` V${Y(dem(i + 1))}`; }
   o += `<path d="${p}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><title>Bedarf</title></path>`;
-  if (s >= 0) { const an = s < 1 ? 'start' : s > 10 ? 'end' : 'middle', lx = an === 'start' ? X(s) + 4 : an === 'end' ? X(s + 1) - 4 : X(s) + sw / 2; o += `<text class="lab" x="${lx}" y="${Y(sc.demand[s]) - 9}" text-anchor="${an}">${sc.demand[s]} GW</text>`; }
-  const every = W < 560 ? 4 : 2;
-  for (let h = 0; h <= 24; h += every) o += `<text x="${X(h / 2)}" y="${H - 7}" text-anchor="${h === 0 ? 'start' : h === 24 ? 'end' : 'middle'}">${h}</text>`;
+  if (!whole) { const an = ls < 1 ? 'start' : ls > 10 ? 'end' : 'middle', lx = an === 'start' ? X(ls) + 4 : an === 'end' ? X(ls + 1) - 4 : X(ls) + sw / 2; o += `<text class="lab" x="${lx}" y="${Y(dem(ls)) - 9}" text-anchor="${an}">${dem(ls)} GW</text>`; }
+  o += xAxis(S, W, H, T, ph, X, n);
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bedarf und mögliche Einspeisung von Sonne und Wind über den Tag">${o}</svg>`;
 }
 
 function drawMix(el) {
   const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
   const named = Object.fromEntries(ctrls(st).map(c => [c.id, c])), hist = st.hist;
-  const L = 44, R = 12, T = 14, B = 28, n = 12, pw = W - L - R, ph = H - T - B, sw = pw / n, bw = Math.min(sw * .72, 64);
+  const n = hist.length, L = 44, R = 12, T = n > 12 ? 30 : 14, B = 28, pw = W - L - R, ph = H - T - B, sw = pw / n, bw = Math.min(sw * .72, 64);
   let mx = 0, mn = 0;
   for (const r of hist) { let up = 0, dn = 0; for (const id in r.out) { const v = r.out[id]; if (v > 0) up += v; else dn += v; } mx = Math.max(mx, up, r.dem); mn = Math.min(mn, dn); }
   const yMax = Math.ceil((mx + 2) / 10) * 10, yMin = mn < 0 ? -Math.ceil((-mn + 1) / 10) * 10 : 0;
@@ -891,8 +1223,7 @@ function drawMix(el) {
   let p = `M${L} ${Y(hist[0].dem)}`;
   hist.forEach((r, i) => { p += ` H${X(i + 1)}`; if (i < n - 1 && hist[i + 1]) p += ` V${Y(hist[i + 1].dem)}`; });
   o += `<path d="${p}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><title>Bedarf</title></path>`;
-  const every = W < 560 ? 4 : 2;
-  for (let h = 0; h <= 24; h += every) o += `<text x="${X(h / 2)}" y="${H - 7}" text-anchor="${h === 0 ? 'start' : h === 24 ? 'end' : 'middle'}">${h}</text>`;
+  o += xAxis(st, W, H, T, ph, X, n);
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Strommix über den Tag: gestapelte Einspeisung je Kraftwerk und Bedarf">${o}</svg>`;
 }
 
@@ -908,7 +1239,7 @@ function showHelp() {
   openModal('Kurzanleitung', $('#tplHelp').innerHTML, [{label: 'Schließen', cls: 'go'}]);
   $('#hAmpel').textContent = `${sc.name}: Grün bei höchstens ${sc.tolG} GW Abweichung, gelb bis ${sc.tolY} GW (Regelenergie springt ein, zählt noch als geschafft), darüber rot (Lastabwurf oder Überfrequenz). Die angezeigte Netzfrequenz ist vereinfacht: 50 Hz plus 0,06 Hz je GW Überschuss.`;
   const rows = ctrls(S).map(c => {
-    const rg = c.fixed ? `fest ${sc.run} GW` : c.avail ? '0 bis Angebot' : c.store ? `${num(c.min)} bis +${c.max} GW, Speicher ${storeCfg(S, c.store).cap} GWh` : `${num(c.min)} bis ${c.max} GW`;
+    const rg = c.fixed ? `fest ${RUN(S)} GW` : c.avail ? '0 bis Angebot' : c.store ? `${num(c.min)} bis +${c.max} GW, Speicher ${storeCfg(S, c.store).cap} GWh` : `${num(c.min)} bis ${c.max} GW`;
     return `<tr><td><span class="sw" style="background:var(--c-${c.id})"></span>${c.name}</td><td>${rg}</td><td>${c.fixed ? 'fließt immer' : ruleText(c)}${c.elec ? '; Minus = Elektrolyse' : ''}</td><td class="n">${c.co2}</td><td class="n">${c.cost}</td></tr>`;
   }).join('');
   $('#hTable').innerHTML = `<table><thead><tr><th>Kraftwerk</th><th>Bereich</th><th>Änderung</th><th class="n">CO₂ g/kWh</th><th class="n">ct/kWh</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -1160,19 +1491,20 @@ function liveHTML() {
     ${S.view === 'setup' ? '<p class="note info">Die Lehrkraft richtet das Spiel gerade ein. Ihr könnt euer Kraftwerk schon wählen.</p>' : ''}
     <div class="plants">${groups(S).map(x => `<button type="button" class="plant" data-act="lpick" data-g="${x.id}" style="--c:var(--c-${x.dot})"><b>${x.name}</b><span>${x.sub}</span></button>`).join('')}</div>${foot}</section></div>`;
   if (S.view === 'setup') return `<div class="wrap gjoin"><section class="panel"><p class="when">Raum ${lv.room} · Gruppe ${g.name}</p><h1>Gleich geht es los</h1>${stat}
-    <p>Die Lehrkraft richtet das Spiel gerade ein (${esc(SC(S).name)}). Sobald es startet, stellt ihr hier euren Wert ein.</p>${foot}</section></div>`;
+    <p>Die Lehrkraft richtet das Spiel gerade ein (${esc(SC(S).name)}). Sobald es startet, stellt ihr hier euren Wert ein. Bis dahin: Lest euren Steckbrief.</p>${eckHTML(g, S, true)}${foot}</section></div>`;
   if (S.view === 'eval') return liveEndHTML(g, S, stat, foot);
   const s = S.step, r = S.res ? S.hist[s] : null;
   return `<div class="wrap pult">
-    <header class="phead"><p class="when">${s === 0 ? 'Startaufstellung · ' : ''}Schritt ${s + 1} von 12 · ${esc(SC(S).short)}</p><h1 class="time">${slot(s)}</h1></header>
+    <header class="phead"><p class="when">${stepText(S, s)} · ${esc(SC(S).short)}</p><h1 class="time">${slot(s)}</h1></header>
     <div class="pmain">
       ${cardHTML(g, S, false)}
       ${r ? `<section class="panel lres s-${r.status}">${resultInfoHTML(r)}<p class="mut small">Gleich geht es an der Tafel mit dem nächsten Zeitschritt weiter.</p>${stat}</section>`
         : `<section class="panel say"><p class="mut">Euer Wert steht so an der Tafel:</p><p class="sayval" id="sayVal"></p>
         <div class="btns"><button type="button" class="go" id="ldone" data-act="ldone" aria-pressed="false">Fertig</button></div>
         <p class="mut small">„Fertig“ zeigt der Tafel, dass ihr euch entschieden habt. Ändert ihr danach noch etwas, tippt noch einmal darauf.</p>${stat}</section>`}
+      ${eckHTML(g, S, s % 12 === 0)}
     </div>
-    <aside class="panel plage"><h2 class="small mut">Lage</h2>${lageHTML(S, false)}<div class="fig" id="pFig"></div></aside>
+    <aside class="panel plage"><h2 class="small mut">Lage</h2>${lageHTML(S)}<div class="fig" id="pFig"></div></aside>
     ${foot}
   </div>`;
 }
@@ -1183,7 +1515,7 @@ function liveEndHTML(g, S, stat, foot) {
     if (v > 0) { e += v * 2; k += v * KWH * c.cost / 100 + v * 2 * c.co2 * set.co2; co2 += v * 2 * c.co2; } else if (v < 0) neg += -v * 2;
     if (c.avail) curt += (avail({set}, c.avail, i, false) - v) * 2; } });
   return `<div class="wrap pult">
-    <header class="phead"><p class="when">${esc(SC(S).short)} · Gruppe ${g.name} · Raum ${lv.room}</p><h1 class="time">Der Tag ist vorbei</h1></header>
+    <header class="phead"><p class="when">${esc(SC(S).short)} · Gruppe ${g.name} · Raum ${lv.room}</p><h1 class="time">${NS(S) > 12 ? 'Beide Tage sind vorbei' : 'Der Tag ist vorbei'}</h1></header>
     <section class="panel pfoot"><p>Die Klasse hat ${ok} von ${S.hist.length} Zeitschritten geschafft. Die ganze Auswertung zeigt die Lehrkraft an der Tafel. Euer Beitrag über den Tag:</p>
       <div class="kpis">${kpi(nf(e), 'GWh', 'Strom eingespeist')}${neg ? kpi(nf(neg), 'GWh', g.id === 'h2' ? 'für Elektrolyse genutzt' : 'eingespeichert') : ''}${kpi(nf(k / 1e6, 1), 'Mio €', 'Kosten inkl. CO₂')}${kpi(nf(co2), 't', 'CO₂')}${curt ? kpi(nf(curt), 'GWh', 'abgeregelt') : ''}</div>
       ${stat}${foot}</section></div>`;
@@ -1219,18 +1551,28 @@ app.addEventListener('pointerdown', e => {
   go(420);
 });
 app.addEventListener('click', e => {
+  const sm = e.target.closest('#eck > summary');
+  if (sm) { const d = sm.parentElement; eckPref[d.dataset.g] = !d.open; return; } // the browser opens or closes it right after
   const S = act(), pmb = e.target.closest('.pm');
   if (pmb) { if (e.detail === 0 && !pmb.disabled) { const id = pmb.closest('.ctl').dataset.c; setVal(S, id, S.val[id] + +pmb.dataset.d); } return; }
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act;
-  if (a === 'scen') { st.set.scen = b.dataset.v; st.set.live = SCEN[b.dataset.v].live; render(); }
-  else if (a === 'opt') { const o = OPTS[+b.dataset.o]; st.set[o.k] = o.items[+b.dataset.i][0]; render(); }
-  else if (a === 'preset') { Object.assign(st.set, PRESETS[+b.dataset.i].set); render(); }
+  if (a === 'scen') {
+    const was = st.set.scen; st.set.scen = b.dataset.v; st.set.live = SCEN[b.dataset.v].live;
+    if (SCEN[b.dataset.v].h2store && was !== b.dataset.v) Object.assign(st.set, PRESETS[2].set); // the two-day scenario starts climate-neutral
+    if (SCEN[b.dataset.v].h2store) st.set.h2 = 'gruen';
+    render();
+  }
+  else if (a === 'opt') { const o = OPTS[+b.dataset.o], v = o.items[+b.dataset.i][0]; if (!(o.k === 'h2' && SC(st).h2store && v !== 'gruen')) st.set[o.k] = v; render(); }
+  else if (a === 'preset') { Object.assign(st.set, PRESETS[+b.dataset.i].set); if (SC(st).h2store) st.set.h2 = 'gruen'; render(); }
+  else if (a === 'rnd') { st.set.rnd = b.dataset.v === '0' ? 0 : st.set.rnd || newSeed(0); render(); }
+  else if (a === 'reroll') { st.set.rnd = newSeed(st.set.rnd); render(); }
   else if (a === 'start' || a === 'again') startGame();
   else if (a === 'help') showHelp();
   else if (a === 'share') showShare();
   else if (a === 'max') { const c = ctrl(S, b.dataset.c); if (c) setVal(S, c.id, range(c, S)[1]); }
   else if (a === 'done') { if (!st.res) { st.done[b.dataset.g] = !st.done[b.dataset.g]; updateControls(st); } }
+  else if (a === 'info') { const g = groups(st).find(x => x.id === b.dataset.g); if (g) openModal('Steckbrief: ' + g.name, `<div class="eckm">${eckBodyHTML(g, st)}</div>`, [{label: 'Schließen', cls: 'go'}]); }
   else if (a === 'resolve') resolve();
   else if (a === 'next') next();
   else if (a === 'undo') undo();
@@ -1256,7 +1598,7 @@ app.addEventListener('click', e => {
 });
 app.addEventListener('input', e => {
   if (e.target.id !== 'codeIn') return;
-  const v = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 5);
+  const v = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, CODE_LEN);
   if (e.target.value !== v) e.target.value = v;
   joinCode = v; const body = $('#joinBody'); if (body) body.innerHTML = joinBodyHTML(decode(v));
   if (decode(v)) setHash('gruppe-' + v);
@@ -1274,6 +1616,7 @@ app.addEventListener('keydown', e => {
   else if (e.key === 'Enter') inp.blur();
 });
 $('#helpBtn').addEventListener('click', showHelp);
+addEventListener('resize', () => { const sh = $('.strip'); if (sh) document.documentElement.style.setProperty('--sh', sh.offsetHeight + 'px'); });
 $('#codeBtn').addEventListener('click', showShare);
 $('#endBtn').addEventListener('click', () => {
   if (st.view === 'eval') { st.view = 'setup'; render(); return; }
@@ -1287,7 +1630,9 @@ function start(data) {
   if (data && data.st && data.st.set) { st = data.st; if (data.ps !== undefined) ps = data.ps; gv = data.gv || null; joinCode = data.joinCode || ''; }
   else if (data && data.view && data.set) st = data;
   else { const t = loadTafel(); if (t) st = t; }
+  const hadRnd = !!st.set && 'rnd' in st.set; // games saved before the weather option keep their exact weather
   st.set = {...DEF.set, ...st.set};
+  if (!hadRnd) st.set.rnd = 0;
   if (!SCEN[st.set.scen] || !Array.isArray(st.hist)) st = JSON.parse(JSON.stringify(DEF));
   if (gv === 'pult' && !ps) gv = null;
   if (gv === 'live') gv = null;
