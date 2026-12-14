@@ -23,6 +23,7 @@ const TEACHER_MS = 60000;
 const BODY_MAX = 128 * 1024;
 const INPUTS_KEPT = 300;
 const INPUTS_PER_SEC = 60;    // per room
+const STEP_MAX = 99;          // highest step number a device may send; the board ignores inputs for any other step than its current one
 
 const FILES = {
   '/': ['index.html', 'text/html; charset=utf-8', 'no-cache'],
@@ -172,7 +173,7 @@ async function api(req, res, url) {
 
   if (route === 'input' && req.method === 'POST') {
     const b = await readBody(req);
-    if (!ROOM_RE.test(b.room) || !ID_RE.test(b.gid) || !ID_RE.test(b.dev) || !Number.isInteger(b.step) || b.step < 0 || b.step > 11) return fail(res, 400, 'Ungültige Eingabe');
+    if (!ROOM_RE.test(b.room) || !ID_RE.test(b.gid) || !ID_RE.test(b.dev) || !Number.isInteger(b.step) || b.step < 0 || b.step > STEP_MAX) return fail(res, 400, 'Ungültige Eingabe');
     const vals = validVals(b.vals); if (!vals) return fail(res, 400, 'Ungültige Werte');
     let r = rooms.get(b.room);
     if (!r) { if (rooms.size >= MAX_ROOMS) return fail(res, 503, 'Gerade zu viele Räume'); r = newRoom(b.room, ''); }
